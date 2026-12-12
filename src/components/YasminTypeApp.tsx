@@ -1,0 +1,477 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BrandMark } from "./BrandMark";
+import { CloudSync } from "./CloudSync";
+import { LevelModal } from "./LevelModal";
+import { StatsHeader } from "./StatsHeader";
+import { TypingArea } from "./TypingArea";
+import { VirtualKeyboard } from "./VirtualKeyboard";
+import { YasminCoachBanner } from "./YasminCoachBanner";
+import { WelcomeDialog } from "./WelcomeDialog";
+import { useKeySounds } from "./useKeySounds";
+import { useLessonTimer } from "./useLessonTimer";
+import { createDrill, formatKeys, getLevel, getLevels, LEVELS, TURKISH_LEVELS } from "@/lib/levelConfig";
+import { createBackup, parseBackup } from "@/lib/backup";
+import { LOCALE_STORAGE_KEY, normalizeKey, resolveLocale } from "@/lib/locale";
+import { MESSAGES } from "@/lib/messages";
+import {
+  activeStreak,
+  DEFAULT_PROGRESS,
+  parseStoredProgress,
+  PROGRESS_STORAGE_KEY,
+  TURKISH_PROGRESS_STORAGE_KEY,
+  recordLesson,
+  THEME_STORAGE_KEY,
+} from "@/lib/progress";
+import { calculateLessonResult } from "@/lib/scoring";
+import type {
+  CharacterResult,
+  AppLocale,
+  CoachMessage,
+  KeystrokeEvent,
+  LessonResult,
+  UserProgress,
+} from "@/lib/types";
+
+const ROTATION_INTERVAL = 120;
+const INITIAL_DRILL = (
+  "fj jf ffj jff jfj fjf jjf fff jjj fffj " +
+  "jffj ffjj fjjf jjff fj fjf jjf jfj f j"
+).repeat(3).slice(0, LEVELS[0].targetLength).trim();
+
+function introMessage(levelId: number, locale: AppLocale): CoachMessage {
+  const level = getLevel(levelId, locale);
+  const t = MESSAGES[locale];
+  return {
+    tone: "intro",
+    title: levelId === 1 ? t.introTitle : t.welcomeLevel(levelId),
+    message: levelId === 1 ? t.introText : t.introKeys(formatKeys(level.newKeys, locale)),
+  };
+}
+
+export function YasminTypeApp() {
+  const [locale, setLocale] = useState<AppLocale>("en");
+  const [progressByLocale, setProgressByLocale] = useState<Record<AppLocale, UserProgress>>({
+    en: DEFAULT_PROGRESS,
+    tr: DEFAULT_PROGRESS,
+  });
+  const [selectedLevel, setSelectedLevel] = useState(1);
+  const [drill, setDrill] = useState(INITIAL_DRILL);
+  const [results, setResults] = useState<CharacterResult[]>([]);
+  const [attempts, setAttempts] = useState(0);
+  const [correctAttempts, setCorrectAttempts] = useState(0);
+  const [mistakeCounts, setMistakeCounts] = useState<Record<string, number>>({});
+  const [focusKeys, setFocusKeys] = useState<string[]>([]);
+  const [drillId, setDrillId] = useState(0);
+  const [lastStroke, setLastStroke] = useState<KeystrokeEvent | null>(null);
+  const [coachMessage, setCoachMessage] = useState<CoachMessage>(introMessage(1, "en"));
+  const [modal, setModal] = useState<"levels" | "result" | null>(null);
+  const [result, setResult] = useState<LessonResult | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [backupMessage, setBackupMessage] = useState<"success" | "error" | null>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [today, setToday] = useState<Date | null>(null);
+  const completionLock = useRef(false);
+  const backupInput = useRef<HTMLInputElement>(null);
+  const { elapsedSeconds, running, paused, start, stop, reset } = useLessonTimer();
+  const { enabled: soundEnabled, error: soundError, toggle: toggleSound, play: playSound } = useKeySounds();
+
+  const t = MESSAGES[locale];
+  const levels = getLevels(locale);
+  const level = getLevel(selectedLevel, locale);
+  const progress = progressByLocale[locale];
+  const liveResult = calculateLessonResult(results, correctAttempts, attempts, elapsedSeconds, level.targetWpm);
+  const { accuracy, wpm, errors } = liveResult;
+  const averageWpm = progress.completedSessions
+    ? Math.round(progress.totalWpm / progress.completedSessions)
+    : 0;
+  const bestThisLevel = progress.bestByLevel[selectedLevel]?.wpm ?? 0;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const selectedLocale = resolveLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY), navigator.language);
+      const storedEnglish = parseStoredProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY), LEVELS.length);
+      const storedTurkish = parseStoredProgress(window.localStorage.getItem(TURKISH_PROGRESS_STORAGE_KEY), TURKISH_LEVELS.length);
+      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setProgressByLocale({ en: storedEnglish, tr: storedTurkish });
+      setLocale(selectedLocale);
+      setToday(new Date());
+      setDrill(createDrill(getLevel(1, selectedLocale)));
+      setCoachMessage(introMessage(1, selectedLocale));
+      setTheme(savedTheme === "dark" || (!savedTheme && systemDark) ? "dark" : "light");
+      setShowWelcome(window.localStorage.getItem("yasmintype.welcome.v1") !== "seen");
+      setHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.en));
+    window.localStorage.setItem(TURKISH_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.tr));
+  }, [hydrated, progressByLocale]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    if (hydrated) window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [hydrated, theme]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setToday(new Date()), 60_000);
+    const refresh = () => setToday(new Date());
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!lastStroke) return;
+    const timer = window.setTimeout(() => setLastStroke(null), ROTATION_INTERVAL);
+    return () => window.clearTimeout(timer);
+  }, [lastStroke]);
+
+  const startDrill = useCallback((levelId: number, drillLocale: AppLocale = locale, focus: string[] = []) => {
+    const nextLevel = getLevel(levelId, drillLocale);
+    setSelectedLevel(levelId);
+    setDrill(createDrill(nextLevel, Math.random, focus));
+    setFocusKeys(focus);
+    setDrillId((id) => id + 1);
+    setResults([]);
+    setAttempts(0);
+    setCorrectAttempts(0);
+    setMistakeCounts({});
+    reset();
+    setLastStroke(null);
+    setResult(null);
+    setModal(null);
+    setCoachMessage(introMessage(levelId, drillLocale));
+    completionLock.current = false;
+  }, [locale, reset]);
+
+  const switchLocale = useCallback((nextLocale: AppLocale) => {
+    if (nextLocale === locale) return;
+    if (running && modal !== "result" && !window.confirm(t.confirmSwitch)) return;
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+    setLocale(nextLocale);
+    startDrill(1, nextLocale);
+  }, [locale, modal, running, startDrill, t.confirmSwitch]);
+
+  const finishLesson = useCallback(
+    (nextResults: CharacterResult[], nextCorrect: number, nextAttempts: number) => {
+      if (completionLock.current) return;
+      completionLock.current = true;
+      const duration = stop(Date.now());
+      const finalResult = calculateLessonResult(
+        nextResults,
+        nextCorrect,
+        nextAttempts,
+        duration,
+        level.targetWpm,
+      );
+
+      const date = new Date();
+      if (focusKeys.length === 0) {
+        setProgressByLocale((current) => ({
+          ...current,
+          [locale]: recordLesson(current[locale], selectedLevel, finalResult, date, levels.length),
+        }));
+      }
+      setToday(date);
+      setResult(finalResult);
+      setCoachMessage(
+        focusKeys.length > 0
+          ? { tone: "intro", title: t.focusLabel, message: t.focusedFeedback }
+          : finalResult.passed
+          ? {
+              tone: "celebration",
+              title: t.celebrationTitle,
+              message: t.celebration(finalResult.accuracy, finalResult.wpm),
+            }
+          : {
+              tone: "retry",
+              title: t.retryTitle,
+              message: t.retryCoach(finalResult.accuracy),
+            },
+      );
+      setModal("result");
+    },
+    [focusKeys.length, level.targetWpm, levels.length, locale, selectedLevel, stop, t],
+  );
+
+  const handleKey = useCallback(
+    (key: string) => {
+      if (!hydrated || paused || document.hidden || modal !== null || completionLock.current) return;
+      if (key.length !== 1) return;
+      const index = results.length;
+      const expected = drill[index];
+      if (!expected) return;
+
+      const now = Date.now();
+      if (!running) start(now);
+
+      const correct = normalizeKey(key, locale) === normalizeKey(expected, locale);
+      if (!correct) {
+        setMistakeCounts((current) => ({ ...current, [expected]: (current[expected] ?? 0) + 1 }));
+      }
+      playSound(correct);
+      const nextResults = [...results, { char: key, correct }];
+      const nextCorrect = correctAttempts + (correct ? 1 : 0);
+      const nextAttempts = attempts + 1;
+      setResults(nextResults);
+      setCorrectAttempts(nextCorrect);
+      setAttempts(nextAttempts);
+      setLastStroke({ key, expected, correct, timestamp: now });
+      const nextAccuracy = Math.round((nextCorrect / nextAttempts) * 100);
+      if (nextAttempts >= 8 && nextAccuracy < 90) {
+        setCoachMessage({
+          tone: "encouragement",
+          title: t.encouragementTitle,
+          message: t.encouragement,
+        });
+      }
+
+      if (nextResults.length === drill.length) {
+        finishLesson(nextResults, nextCorrect, nextAttempts);
+      }
+    },
+    [attempts, correctAttempts, drill, finishLesson, hydrated, locale, modal, paused, playSound, results, running, start, t],
+  );
+
+  const handleBackspace = useCallback(() => {
+    if (!results.length || modal || paused) return;
+    setResults((current) => current.slice(0, -1));
+  }, [modal, paused, results.length]);
+
+  const resetProgress = useCallback(() => {
+    if (!window.confirm(t.confirmReset)) return;
+    const fresh: UserProgress = { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] };
+    setProgressByLocale((current) => ({ ...current, [locale]: fresh }));
+    startDrill(1);
+  }, [locale, startDrill, t.confirmReset]);
+
+  const exportProgress = useCallback(() => {
+    const url = URL.createObjectURL(new Blob([createBackup(progressByLocale)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "yasmintype-progress.json";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, [progressByLocale]);
+
+  const importProgress = useCallback(async (file: File) => {
+    setBackupMessage(null);
+    try {
+      if (file.size > 1_000_000) throw new Error("Backup exceeds size limit");
+      const imported = parseBackup(await file.text());
+      if (!window.confirm(t.confirmImport)) return;
+      setProgressByLocale(imported);
+      startDrill(1);
+      setBackupMessage("success");
+    } catch {
+      setBackupMessage("error");
+    }
+  }, [startDrill, t.confirmImport]);
+
+  const replaceProgress = useCallback((next: Record<AppLocale, UserProgress>) => {
+    setProgressByLocale(next);
+    startDrill(1);
+  }, [startDrill]);
+
+  const nextKey = drill[results.length];
+  const overallProgress = useMemo(
+    () => Math.round((progress.masteredLevels.length / levels.length) * 100),
+    [levels.length, progress.masteredLevels.length],
+  );
+
+  return (
+    <main className="app-shell">
+      <header className="app-header">
+        <div className="header-inner">
+          <BrandMark />
+          <nav className="header-actions" aria-label={t.navigation}>
+            <button className="level-select-button" type="button" onClick={() => setModal("levels")}>
+              <span>{t.level(selectedLevel)}</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+            </button>
+            <div className="language-switch" role="group" aria-label={t.language}>
+              <button type="button" lang="en" aria-label="English" title="English" aria-pressed={locale === "en"} disabled={!hydrated} onClick={() => switchLocale("en")}>EN</button>
+              <button type="button" lang="tr" aria-label="Türkçe" title="Türkçe" aria-pressed={locale === "tr"} disabled={!hydrated} onClick={() => switchLocale("tr")}>TR</button>
+            </div>
+            <button
+              className="sound-button"
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundEnabled ? t.soundOff : t.soundOn}
+              aria-pressed={soundEnabled}
+              title={soundEnabled ? t.soundOff : t.soundOn}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4Z" />
+                {soundEnabled ? <path d="M16 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" /> : <path d="m16 10 4 4m0-4-4 4" />}
+              </svg>
+            </button>
+            <button
+              className="theme-toggle"
+              type="button"
+              onClick={() => setTheme((current) => (current === "light" ? "dark" : "light"))}
+              aria-label={theme === "light" ? t.darkMode : t.lightMode}
+            >
+              <span className="theme-sun">☼</span>
+              <span className="theme-moon">☾</span>
+              <i />
+            </button>
+            <button className="reset-button" type="button" onClick={resetProgress}>{t.reset}</button>
+            <button className="help-button" type="button" onClick={() => setShowWelcome(true)}>{t.help}</button>
+          </nav>
+        </div>
+      </header>
+
+      <div className="page-content">
+        {soundError && <p className="sound-error" role="alert">{t.soundError}</p>}
+        <YasminCoachBanner message={coachMessage} messages={t} />
+        <StatsHeader
+          levelId={selectedLevel}
+          targetWpm={level.targetWpm}
+          wpm={wpm}
+          accuracy={accuracy}
+          errors={errors}
+          streak={today ? activeStreak(progress, today) : 0}
+          started={running || results.length > 0}
+          messages={t}
+        />
+
+        <div className="lesson-heading">
+          <div>
+            <span className="eyebrow">{t.level(selectedLevel)} · {focusKeys.length ? t.focusLabel : formatKeys(level.newKeys, locale)}</span>
+            <h1>{level.name}</h1>
+          </div>
+          <button className="text-button" type="button" onClick={() => startDrill(selectedLevel, locale, focusKeys)}>
+            {t.newDrill}
+            <span aria-hidden="true">↻</span>
+          </button>
+        </div>
+
+        <TypingArea
+          key={drillId}
+          text={drill}
+          results={results}
+          active={running}
+          paused={paused}
+          ready={hydrated && modal === null && !showWelcome}
+          messages={t}
+          onKey={handleKey}
+          onBackspace={handleBackspace}
+        />
+
+        <VirtualKeyboard
+          unlockedKeys={level.unlockedKeys}
+          nextKey={nextKey}
+          lastStroke={lastStroke}
+          locale={locale}
+          messages={t}
+        />
+
+        <section className="progress-strip" aria-label={t.overallProgress}>
+          <div className="progress-copy">
+            <span className="progress-icon">✦</span>
+            <div>
+              <strong>{t.garden}</strong>
+              <p>{t.masteredCount(progress.masteredLevels.length, levels.length)}</p>
+            </div>
+          </div>
+          <div className="overall-progress">
+            <span><b>{overallProgress}%</b> {t.complete}</span>
+            <div><i style={{ width: `${overallProgress}%` }} /></div>
+          </div>
+          <div className="personal-bests">
+            <span>{t.average} <b>{averageWpm} {t.wpm}</b></span>
+            <span>{t.levelBest} <b>{bestThisLevel} {t.wpm}</b></span>
+          </div>
+          <button className="mobile-reset" type="button" onClick={resetProgress}>{t.resetProgress}</button>
+        </section>
+        <section className="recent-lessons" aria-labelledby="recent-lessons-heading">
+          <div className="recent-heading">
+            <div>
+              <span className="eyebrow">{t.journey}</span>
+              <h2 id="recent-lessons-heading">{t.recentPractice}</h2>
+            </div>
+            <span>{t.lastLessons(progress.recentLessons.length)}</span>
+          </div>
+          {progress.recentLessons.length === 0 ? (
+            <p className="recent-empty">{t.recentEmpty}</p>
+          ) : (
+            <ol className="recent-list">
+              {progress.recentLessons.map((lesson, index) => (
+                <li className="recent-item" key={`${lesson.date}-${lesson.levelId}-${index}`}>
+                  <span className="recent-level">{t.level(lesson.levelId)}<small>{lesson.date}</small></span>
+                  <span><strong>{lesson.wpm}</strong> {t.wpm}</span>
+                  <span><strong>{lesson.accuracy}%</strong> {t.accuracy}</span>
+                  <span className={lesson.passed ? "recent-passed" : "recent-practice"}>{lesson.passed ? t.mastered : t.practiced}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+        <section className="backup-section" aria-labelledby="backup-heading">
+          <div>
+            <h2 id="backup-heading">{t.backupTitle}</h2>
+            <p>{t.backupDescription}</p>
+            {backupMessage && <p role={backupMessage === "error" ? "alert" : "status"}>{backupMessage === "error" ? t.importError : t.importSuccess}</p>}
+          </div>
+          <div className="backup-actions">
+            <button className="secondary-button" type="button" disabled={!hydrated} onClick={exportProgress}>{t.exportBackup}</button>
+            <button className="secondary-button" type="button" disabled={!hydrated} onClick={() => backupInput.current?.click()}>{t.importBackup}</button>
+            <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void importProgress(file);
+            }} />
+          </div>
+        </section>
+        <CloudSync progress={progressByLocale} ready={hydrated} onReplace={replaceProgress} messages={t} />
+      </div>
+
+      <footer className="app-footer">
+        <span><BrandMark /></span>
+        <p>{t.footer}</p>
+        <span>{t.footerNote}</span>
+      </footer>
+
+      {modal && (
+        <LevelModal
+          mode={modal}
+          selectedLevel={selectedLevel}
+          unlockedLevel={progress.unlockedLevel}
+          masteredLevels={progress.masteredLevels}
+          locale={locale}
+          messages={t}
+          mistakeCounts={mistakeCounts}
+          focusedPractice={focusKeys.length > 0}
+          onFocusPractice={(keys) => startDrill(selectedLevel, locale, keys)}
+          result={result ?? undefined}
+          onSelect={startDrill}
+          onClose={() => setModal(null)}
+          onRetry={() => startDrill(selectedLevel, locale, focusKeys)}
+          onAdvance={() => startDrill(Math.min(levels.length, selectedLevel + 1))}
+          isLastLevel={selectedLevel === levels.length}
+        />
+      )}
+      {showWelcome && (
+        <WelcomeDialog messages={t} onClose={() => {
+          window.localStorage.setItem("yasmintype.welcome.v1", "seen");
+          setShowWelcome(false);
+        }} />
+      )}
+    </main>
+  );
+}
+

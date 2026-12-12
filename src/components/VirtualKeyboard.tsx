@@ -1,0 +1,139 @@
+import type { AppLocale, KeystrokeEvent } from "@/lib/types";
+import type { Messages } from "@/lib/messages";
+import { KEYBOARD_ROWS } from "@/lib/keyboard";
+import { normalizeKey } from "@/lib/locale";
+
+const FINGER_ZONES: Record<string, string> = {
+  "`": "left-pinky",
+  "1": "left-pinky",
+  q: "left-pinky",
+  a: "left-pinky",
+  z: "left-pinky",
+  "2": "left-ring",
+  w: "left-ring",
+  s: "left-ring",
+  x: "left-ring",
+  "3": "left-middle",
+  e: "left-middle",
+  d: "left-middle",
+  c: "left-middle",
+  "4": "left-index",
+  "5": "left-index",
+  r: "left-index",
+  t: "left-index",
+  f: "left-index",
+  g: "left-index",
+  v: "left-index",
+  b: "left-index",
+  "6": "right-index",
+  "7": "right-index",
+  y: "right-index",
+  u: "right-index",
+  h: "right-index",
+  j: "right-index",
+  n: "right-index",
+  m: "right-index",
+  "8": "right-middle",
+  i: "right-middle",
+  k: "right-middle",
+  ",": "right-middle",
+  "9": "right-ring",
+  o: "right-ring",
+  l: "right-ring",
+  ".": "right-ring",
+  "0": "right-pinky",
+  p: "right-pinky",
+  ";": "right-pinky",
+  "/": "right-pinky",
+  "-": "right-pinky",
+  "=": "right-pinky",
+  "[": "right-pinky",
+  "]": "right-pinky",
+  "ı": "right-middle",
+  "ğ": "right-pinky",
+  "ü": "right-pinky",
+  "ş": "right-pinky",
+  "ö": "right-middle",
+  "ç": "right-ring",
+  "*": "right-pinky",
+  "<": "left-pinky",
+};
+
+interface VirtualKeyboardProps {
+  unlockedKeys: readonly string[];
+  nextKey: string | undefined;
+  lastStroke: KeystrokeEvent | null;
+  locale: AppLocale;
+  messages: Messages;
+}
+
+export function VirtualKeyboard({
+  unlockedKeys,
+  nextKey,
+  lastStroke,
+  locale,
+  messages: t,
+}: VirtualKeyboardProps) {
+  const unlocked = new Set(unlockedKeys);
+
+  return (
+    <section className="keyboard-wrap" aria-label={t.keyboard}>
+      <div className="keyboard-caption">
+        <span>{t.keyboardGuide}</span>
+        <span className="keyboard-legend">
+          <i className="legend-dot legend-next" /> {t.nextKey}
+          <i className="legend-dot legend-unlocked" /> {t.unlocked}
+        </span>
+      </div>
+      <div className="keyboard">
+        {KEYBOARD_ROWS[locale].map((row, rowIndex) => (
+          <div className={`keyboard-row keyboard-row-${rowIndex}`} key={row.join("")}>
+            {row.map((key) => {
+              const normalizedNext = nextKey && normalizeKey(nextKey, locale);
+              const isNext = normalizedNext === key;
+              const isUnlocked = unlocked.has(key);
+              const flash =
+                lastStroke && normalizeKey(lastStroke.key, locale) === key
+                  ? lastStroke.correct
+                    ? "correct"
+                    : "incorrect"
+                  : undefined;
+
+              return (
+                <div
+                  className="keyboard-key"
+                  data-zone={locale === "tr" && (key === "i" || key === ",") ? "right-pinky" : FINGER_ZONES[key]}
+                  data-state={flash}
+                  data-next={isNext || undefined}
+                  data-locked={!isUnlocked || undefined}
+                  key={key}
+                  aria-label={`${key}${key === "f" || key === "j" ? `, ${t.homeKey}` : ""}`}
+                >
+                  <span>{key}</span>
+                  {(key === "f" || key === "j") && <i className="home-bump" />}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+        <div className="keyboard-row space-row">
+          <div
+            className="keyboard-key space-key"
+            data-next={nextKey === " " || undefined}
+            data-state={
+              lastStroke?.key === " "
+                ? lastStroke.correct
+                  ? "correct"
+                  : "incorrect"
+                : undefined
+            }
+          >
+            {t.space}
+          </div>
+        </div>
+      </div>
+      {locale === "tr" && <p className="keyboard-layout-hint">{t.keyboardHint}</p>}
+    </section>
+  );
+}
+

@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createDrill, LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { KEYBOARD_ROWS } from "./keyboard.ts";
+
+test("drills contain only unlocked keys and revisit every newly introduced key", () => {
+  for (const level of [...LEVELS, ...TURKISH_LEVELS]) {
+    for (let iteration = 0; iteration < 50; iteration += 1) {
+      const drill = createDrill(level);
+      const allowed = new Set([...level.unlockedKeys, " "]);
+      assert.ok([...drill].every((key) => allowed.has(key)), `Level ${level.id} includes a locked key`);
+      for (const key of level.newKeys) {
+        assert.ok([...drill].filter((character) => character === key).length >= 2, `Level ${level.id} did not revisit ${key}`);
+      }
+      assert.ok(drill.length >= level.targetLength);
+    }
+  }
+});
+
+test("Turkish Q levels cover Turkish letters and only use displayed unshifted keys", () => {
+  const keys = new Set(KEYBOARD_ROWS.tr.flat());
+  for (const level of TURKISH_LEVELS) {
+    assert.ok(level.newKeys.every((key) => keys.has(key)));
+  }
+  const allKeys = new Set(TURKISH_LEVELS.at(-1).unlockedKeys);
+  for (const key of ["ç", "ğ", "ı", "i", "ö", "ş", "ü"]) assert.ok(allKeys.has(key), key);
+  assert.deepEqual(KEYBOARD_ROWS.tr[1].slice(6, 12), ["u", "ı", "o", "p", "ğ", "ü"]);
+  assert.deepEqual(KEYBOARD_ROWS.tr[2].slice(8), ["l", "ş", "i", ","]);
+});
+
+test("Turkish drills use Turkish words once their letters are unlocked", () => {
+  const drill = createDrill(TURKISH_LEVELS[7], () => 0);
+  assert.ok(drill.split(" ").some((token) => ["ad", "ada", "al", "as", "aşk"].includes(token)));
+});
+
+test("drills prefer unlocked real words when available", () => {
+  const drill = createDrill(LEVELS[6], () => 0);
+  const tokens = drill.split(" ");
+  assert.ok(tokens.filter((token) => ["as", "ask", "dad", "fall", "far", "field"].includes(token)).length > tokens.length / 2);
+});
+
+test("focused drills revisit each selected unlocked key without introducing locked keys", () => {
+  for (const levels of [LEVELS, TURKISH_LEVELS]) {
+    const level = levels[7];
+    const focus = [level.unlockedKeys[0], level.unlockedKeys[3]];
+    const drill = createDrill(level, () => 0.3, focus);
+    for (const key of focus) assert.ok([...drill].filter((char) => char === key).length >= 2);
+    assert.ok([...drill].every((char) => char === " " || level.unlockedKeys.includes(char)));
+  }
+  const spaces = createDrill(LEVELS[0], () => 0.3, [" "]);
+  assert.ok([...spaces].filter((char) => char === " ").length >= 2);
+});

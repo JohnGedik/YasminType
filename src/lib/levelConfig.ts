@@ -1,0 +1,272 @@
+import type { AppLocale, LevelDefinition } from "./types";
+
+const KEY_GROUPS = [
+  ["f", "j"],
+  ["d", "k"],
+  ["s", "l"],
+  ["a", ";"],
+  ["g", "h"],
+  ["r", "u"],
+  ["e", "i"],
+  ["w", "o"],
+  ["q", "p"],
+  ["t", "y"],
+  ["v", "n"],
+  ["c", "m"],
+  ["x", "b"],
+  ["z", ",", "."],
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ["-", "=", "[", "]", "/"],
+] as const;
+
+const LEVEL_TITLES = [
+  "Find your anchors",
+  "Grow the home row",
+  "Calm and centered",
+  "Complete the home row",
+  "Reach inward",
+  "Upper-row rhythm",
+  "Everyday letters",
+  "Open the wings",
+  "Outer reach",
+  "Cross the keyboard",
+  "Lower-row flow",
+  "Balanced fingers",
+  "Corner control",
+  "Full alphabet",
+  "Number sense",
+  "Confident punctuation",
+] as const;
+
+const TURKISH_KEY_GROUPS = [
+  ["f", "j"], ["d", "k"], ["s", "l"], ["a", "ş"], ["i", ","],
+  ["g", "h"], ["r", "u"], ["e", "ı"], ["w", "o"], ["q", "p"],
+  ["t", "y"], ["v", "n"], ["c", "m"], ["x", "b"], ["z", "ö"],
+  ["ç", "ü"], ["ğ", "."], ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ["*", "-"],
+] as const;
+
+const TURKISH_LEVEL_TITLES = [
+  "Başlangıç noktası", "Temel sırayı geliştir", "Sakin ve dengeli",
+  "Temel sıraya devam", "Temel sırayı tamamla", "İçe doğru uzan",
+  "Üst sıra ritmi", "Türkçenin sesleri", "Elleri aç",
+  "Dış tuşlara uzan", "Klavyeyi keşfet", "Alt sırada akış",
+  "Dengeli parmaklar", "Köşelere uzan", "Yeni sesler",
+  "Türkçe karakterler", "Alfabeyi tamamla", "Sayılarla tanış",
+  "Noktalama pratiği",
+] as const;
+
+const PRACTICE_WORDS = [
+  "as",
+  "add",
+  "all",
+  "ask",
+  "dad",
+  "daily",
+  "fall",
+  "feel",
+  "feelings",
+  "far",
+  "fast",
+  "field",
+  "find",
+  "first",
+  "finger",
+  "fit",
+  "fix",
+  "flag",
+  "flow",
+  "form",
+  "free",
+  "fresh",
+  "gold",
+  "good",
+  "grass",
+  "green",
+  "grow",
+  "garden",
+  "had",
+  "hand",
+  "hands",
+  "has",
+  "home",
+  "jazz",
+  "join",
+  "june",
+  "just",
+  "kind",
+  "kindness",
+  "leaf",
+  "learn",
+  "lesson",
+  "listen",
+  "light",
+  "little",
+  "look",
+  "mind",
+  "morning",
+  "move",
+  "new",
+  "open",
+  "quiet",
+  "rain",
+  "read",
+  "relax",
+  "rest",
+  "rise",
+  "safe",
+  "soft",
+  "smile",
+  "spring",
+  "start",
+  "stay",
+  "still",
+  "sun",
+  "time",
+  "today",
+  "together",
+  "type",
+  "warm",
+  "water",
+  "well",
+  "with",
+  "word",
+  "world",
+  "write",
+  "yellow",
+  "yoga",
+  "young",
+  "zen",
+  "zone",
+];
+
+const TURKISH_WORDS = [
+  "ad", "ada", "ağaç", "akıl", "akşam", "al", "altın", "ama", "an",
+  "anne", "ara", "arı", "as", "aşk", "at", "ay", "ayak", "az",
+  "bak", "bal", "balkon", "baş", "ben", "beyaz", "bil", "bir", "biz",
+  "bul", "bulut", "can", "cam", "caz", "çiçek", "çocuk", "çok", "dağ",
+  "dal", "deniz", "derin", "dil", "doğa", "dost", "dur", "dünya", "el",
+  "ev", "gelen", "gibi", "gök", "göl", "göz", "güzel", "gün", "güneş",
+  "gül", "hava", "hayat", "hız", "huzur", "ılık", "ışık", "iyi", "iz",
+  "kal", "kalem", "kapı", "kar", "kedi", "kelime", "kır", "kitap", "kol",
+  "kuş", "kutu", "küçük", "mavi", "merhaba", "mutlu", "nar", "ne", "oda",
+  "okul", "oku", "orman", "oyun", "öz", "özen", "öğren", "renk", "sade",
+  "sakin", "sal", "sarı", "sayfa", "sel", "sev", "sevgi", "ses", "su",
+  "söz", "şafak", "şarkı", "şeker", "şu", "taş", "temiz", "uzun", "var",
+  "yavaş", "yaz", "yeni", "yol", "yumuşak", "zaman", "zihin",
+];
+
+const SENTENCES: Record<AppLocale, readonly string[]> = {
+  en: [
+    "a fresh field", "find a safe place", "a little green leaf", "the sun is warm",
+    "take time to rest", "the rain will pass", "words grow with practice",
+    "slow down and find your rhythm.", "a quiet mind can learn new things.",
+    "small steps make steady progress.", "the morning light feels warm.",
+    "take a breath and begin again.", "the garden grows a little each day.",
+  ],
+  tr: [
+    "sakin ol", "sarı gül", "bir güzel gün", "yeni bir gün", "güneş çok güzel",
+    "sakin ve yavaş yaz.", "her gün biraz ilerle.", "bir çiçek açtı.",
+    "küçük adımlar önemlidir.", "güzel bir gün başlıyor.", "yavaş ve dikkatli yaz.",
+    "her gün yeni bir şey öğren.", "kendine biraz zaman ayır.",
+  ],
+};
+
+function makeLevels(
+  locale: AppLocale,
+  groups: readonly (readonly string[])[],
+  titles: readonly string[],
+): readonly LevelDefinition[] {
+  return groups.map((newKeys, index) => {
+    const id = index + 1;
+    return {
+      id,
+      locale,
+      name: titles[index],
+      description: locale === "tr"
+        ? `${id}. seviyede ${formatKeys(newKeys, locale)} tuşları eklenir.`
+        : `Level ${id} adds ${formatKeys(newKeys, locale)}.`,
+      newKeys,
+      unlockedKeys: groups.slice(0, id).flat(),
+      targetWpm: Math.min(42, 20 + Math.floor(index / 2) * 2),
+      targetLength: Math.min(220, 80 + index * 8),
+    };
+  });
+}
+
+export const LEVELS = makeLevels("en", KEY_GROUPS, LEVEL_TITLES);
+export const TURKISH_LEVELS = makeLevels("tr", TURKISH_KEY_GROUPS, TURKISH_LEVEL_TITLES);
+
+export function getLevels(locale: AppLocale): readonly LevelDefinition[] {
+  return locale === "tr" ? TURKISH_LEVELS : LEVELS;
+}
+
+export function getLevel(levelId: number, locale: AppLocale = "en"): LevelDefinition {
+  const levels = getLevels(locale);
+  return levels.find((level) => level.id === levelId) ?? levels[0];
+}
+
+export function formatKeys(keys: readonly string[], locale: AppLocale = "en"): string {
+  const display = keys.map((key) => key.toLocaleUpperCase(locale));
+  if (display.length === 1) return display[0];
+  const conjunction = locale === "tr" ? "ve" : "and";
+  return `${display.slice(0, -1).join(", ")} ${conjunction} ${display.at(-1)}`;
+}
+
+function pick<T>(items: readonly T[], random: () => number): T {
+  return items[Math.floor(random() * items.length)];
+}
+
+function makePattern(keys: readonly string[], random: () => number, required?: string): string {
+  const length = 2 + Math.floor(random() * 4);
+  const letters = Array.from({ length }, () => pick(keys, random));
+  if (required) letters[Math.floor(random() * length)] = required;
+  return letters.join("");
+}
+
+export function createDrill(
+  level: LevelDefinition,
+  random: () => number = Math.random,
+  focusKeys: readonly string[] = [],
+): string {
+  const allowed = new Set(level.unlockedKeys);
+  const vocabulary = level.locale === "tr" ? TURKISH_WORDS : PRACTICE_WORDS;
+  const words = vocabulary.filter((word) => [...word].every((char) => allowed.has(char)));
+  const sentences = SENTENCES[level.locale].filter((sentence) =>
+    [...sentence].every((char) => char === " " || allowed.has(char)),
+  );
+  const requiredKeys = focusKeys.filter((key) => key === " " || allowed.has(key));
+  const practicedKeys = requiredKeys.length ? requiredKeys : level.newKeys;
+  const tokens: string[] = [];
+  let length = 0;
+  let nextNewKey = 0;
+
+  while (length < level.targetLength || nextNewKey < practicedKeys.length * 2) {
+    const required = tokens.length % 2 === 0
+      ? practicedKeys[nextNewKey++ % practicedKeys.length]
+      : undefined;
+    const matchingWords = required ? words.filter((word) => word.includes(required)) : words;
+    const useWord = matchingWords.length > 0 && random() < 0.85;
+    let token: string;
+    if (required === " ") {
+      token = words.length > 0
+        ? `${pick(words, random)} ${pick(words, random)}`
+        : `${makePattern(level.unlockedKeys, random)} ${makePattern(level.unlockedKeys, random)}`;
+    } else if (!required && sentences.length > 0 && tokens.length % 6 === 3 && random() < 0.7) {
+      token = pick(sentences, random);
+    } else if (required && /[;,.]/.test(required) && words.length > 0) {
+      token = pick(words, random) + required;
+    } else if (required && /\d/.test(required)) {
+      token = makePattern(level.newKeys, random, required);
+    } else if (useWord) {
+      token = pick(matchingWords, random);
+    } else {
+      token = makePattern(level.unlockedKeys, random, required);
+    }
+    tokens.push(token);
+    length += token.length + (tokens.length > 1 ? 1 : 0);
+  }
+
+  return tokens.join(" ");
+}
+

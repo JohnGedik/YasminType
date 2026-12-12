@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { CharacterResult } from "@/lib/types";
+import type { Messages } from "@/lib/messages";
+
+interface TypingAreaProps {
+  text: string;
+  results: CharacterResult[];
+  active: boolean;
+  paused: boolean;
+  ready: boolean;
+  messages: Messages;
+  onKey: (key: string) => void;
+  onBackspace: () => void;
+}
+
+export function TypingArea({
+  text,
+  results,
+  active,
+  paused,
+  ready,
+  messages: t,
+  onKey,
+  onBackspace,
+}: TypingAreaProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (ready && !paused) inputRef.current?.focus({ preventScroll: true });
+  }, [text, ready, paused]);
+
+  return (
+    <section
+      className="typing-card"
+      aria-label={t.typingPractice}
+      onClick={() => inputRef.current?.focus()}
+    >
+      <div className="typing-card-topline">
+        <span role="status">{paused ? t.paused : active ? t.inProgress : t.ready}</span>
+        <span>{t.percentComplete(Math.round((results.length / text.length) * 100))}</span>
+      </div>
+
+      <div className="typing-progress" aria-hidden="true">
+        <span style={{ width: `${(results.length / text.length) * 100}%` }} />
+      </div>
+
+      <div className="target-text" aria-hidden="true">
+        {Array.from(text).map((char, index) => {
+          const result = results[index];
+          const state = result
+            ? result.correct
+              ? "correct"
+              : "incorrect"
+            : index === results.length
+              ? "current"
+              : "upcoming";
+
+          return (
+            <span className={`target-char ${state}`} key={`${index}-${char}`} aria-hidden="true">
+              {char === " " ? "\u00A0" : char}
+            </span>
+          );
+        })}
+      </div>
+      <span className="sr-only" id="typing-target">{text}</span>
+      <span className="sr-only" id="typing-position" aria-live="polite" aria-atomic="true">
+        {results.at(-1)?.correct === false ? `${t.inputIncorrect} ` : ""}
+        {text[results.length] ? t.inputNext(text[results.length] === " " ? t.space : text[results.length]) : ""}
+      </span>
+
+      <input
+        ref={inputRef}
+        className="typing-capture"
+        aria-label={t.inputLabel}
+        aria-describedby="typing-target typing-position"
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        inputMode="text"
+        disabled={!ready || paused}
+        value=""
+        onChange={(event) => {
+          const value = event.currentTarget.value;
+          if (value) onKey(value.slice(-1));
+        }}
+        onKeyDown={(event) => {
+          if (event.metaKey || (event.ctrlKey && !event.altKey) || (event.altKey && !event.ctrlKey)) return;
+          if (event.key === "Backspace") {
+            event.preventDefault();
+            onBackspace();
+            return;
+          }
+          if (event.key.length === 1) {
+            event.preventDefault();
+            onKey(event.key);
+          }
+        }}
+      />
+
+      <div className="typing-hint">
+        <span className="keycap-small">{t.space}</span>
+        {t.spaceHint}
+        <span className="hint-dot" />
+        {t.eyesHint}
+      </div>
+    </section>
+  );
+}
+
