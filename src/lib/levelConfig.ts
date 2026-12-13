@@ -56,6 +56,24 @@ const TURKISH_LEVEL_TITLES = [
   "Noktalama pratiği",
 ] as const;
 
+const AZERBAIJANI_KEY_GROUPS = [
+  ["f", "j"], ["d", "k"], ["s", "l"], ["a", "ı"], ["ə", "g"],
+  ["h", "r"], ["u", "e"], ["i", "o"], ["t", "y"], ["q", "p"],
+  ["ü", "ö"], ["ğ", "n"], ["v", "m"], ["c", "b"], ["z", "x"],
+  ["ç", "ş"], ["."], ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ["-", "="],
+] as const;
+
+const AZERBAIJANI_LEVEL_TITLES = [
+  "Başlanğıc nöqtəsi", "Əsas sıranı genişləndir", "Sakit və tarazlı",
+  "Əsas sıraya davam", "Ə hərfi ilə tanışlıq", "İçəriyə doğru uzan",
+  "Üst sıra ritmi", "Gündəlik hərflər", "Yeni hərflər",
+  "Kənar düymələr", "Ü və Ö hərfləri", "Ğ hərfi ilə tanışlıq",
+  "Alt sırada axıcılıq", "Tarazlı barmaqlar", "Künclərə uzan",
+  "Əlifbanı tamamla", "Nöqtə ilə məşq", "Rəqəmlərlə tanışlıq",
+  "İşarələrlə məşq",
+] as const;
+
 const PRACTICE_WORDS = [
   "as",
   "add",
@@ -156,6 +174,22 @@ const TURKISH_WORDS = [
   "yavaş", "yaz", "yeni", "yol", "yumuşak", "zaman", "zihin",
 ];
 
+const AZERBAIJANI_WORDS = [
+  "ad", "ada", "al", "aldı", "ana", "ata", "az", "ağ", "ağac", "ağıllı",
+  "bal", "balıq", "baş", "bağ", "bir", "biz", "bu", "bulud", "böyük",
+  "can", "cümlə", "çay", "çiçək", "çox", "dağ", "dəniz", "dil", "diqqət",
+  "dost", "dünya", "dərs", "el", "ev", "əl", "əla", "əsas", "ətraf",
+  "fidan", "fikir", "gəl", "gecə", "göz", "gözəl", "göy", "gül", "gün",
+  "günəş", "hava", "hər", "həyat", "iş", "işıq", "isti", "kiçik", "kitab",
+  "klaviatura", "kəlmə", "külək", "mahnı", "masa", "məktəb", "məşq",
+  "nar", "nə", "necə", "od", "ol", "oxu", "oyun", "öz", "öyrən",
+  "qapı", "qar", "qələm", "quş", "rəng", "rahat", "sabah", "sakit",
+  "sarı", "sən", "səs", "söz", "su", "sürət", "şəhər", "şirin",
+  "təbiət", "təmiz", "toxum", "uzaq", "uzun", "üç", "ürək", "üz",
+  "var", "vətən", "vaxt", "xatirə", "xoş", "yavaş", "yaşıl", "yaz",
+  "yeni", "yol", "zaman", "zərif",
+];
+
 const SENTENCES: Record<AppLocale, readonly string[]> = {
   en: [
     "a fresh field", "find a safe place", "a little green leaf", "the sun is warm",
@@ -170,6 +204,11 @@ const SENTENCES: Record<AppLocale, readonly string[]> = {
     "küçük adımlar önemlidir.", "güzel bir gün başlıyor.", "yavaş ve dikkatli yaz.",
     "her gün yeni bir şey öğren.", "kendine biraz zaman ayır.",
   ],
+  az: [
+    "sakit ol", "yeni bir gün", "gözəl bir gün", "sarı gül", "yaşıl bağ",
+    "hər gün bir az məşq et.", "sakit və diqqətli yaz.", "kiçik addımlarla irəlilə.",
+    "bu gün hava gözəldir.", "yeni sözlər öyrən.", "əvvəl dəqiqlik sonra sürət.",
+  ],
 };
 
 function makeLevels(
@@ -183,7 +222,9 @@ function makeLevels(
       id,
       locale,
       name: titles[index],
-      description: locale === "tr"
+      description: locale === "az"
+        ? `${id}. səviyyədə ${formatKeys(newKeys, locale)} düymələri əlavə olunur.`
+        : locale === "tr"
         ? `${id}. seviyede ${formatKeys(newKeys, locale)} tuşları eklenir.`
         : `Level ${id} adds ${formatKeys(newKeys, locale)}.`,
       newKeys,
@@ -196,9 +237,10 @@ function makeLevels(
 
 export const LEVELS = makeLevels("en", KEY_GROUPS, LEVEL_TITLES);
 export const TURKISH_LEVELS = makeLevels("tr", TURKISH_KEY_GROUPS, TURKISH_LEVEL_TITLES);
+export const AZERBAIJANI_LEVELS = makeLevels("az", AZERBAIJANI_KEY_GROUPS, AZERBAIJANI_LEVEL_TITLES);
 
 export function getLevels(locale: AppLocale): readonly LevelDefinition[] {
-  return locale === "tr" ? TURKISH_LEVELS : LEVELS;
+  return { en: LEVELS, tr: TURKISH_LEVELS, az: AZERBAIJANI_LEVELS }[locale];
 }
 
 export function getLevel(levelId: number, locale: AppLocale = "en"): LevelDefinition {
@@ -209,7 +251,7 @@ export function getLevel(levelId: number, locale: AppLocale = "en"): LevelDefini
 export function formatKeys(keys: readonly string[], locale: AppLocale = "en"): string {
   const display = keys.map((key) => key.toLocaleUpperCase(locale));
   if (display.length === 1) return display[0];
-  const conjunction = locale === "tr" ? "ve" : "and";
+  const conjunction = { en: "and", tr: "ve", az: "və" }[locale];
   return `${display.slice(0, -1).join(", ")} ${conjunction} ${display.at(-1)}`;
 }
 
@@ -230,7 +272,7 @@ export function createDrill(
   focusKeys: readonly string[] = [],
 ): string {
   const allowed = new Set(level.unlockedKeys);
-  const vocabulary = level.locale === "tr" ? TURKISH_WORDS : PRACTICE_WORDS;
+  const vocabulary = { en: PRACTICE_WORDS, tr: TURKISH_WORDS, az: AZERBAIJANI_WORDS }[level.locale];
   const words = vocabulary.filter((word) => [...word].every((char) => allowed.has(char)));
   const sentences = SENTENCES[level.locale].filter((sentence) =>
     [...sentence].every((char) => char === " " || allowed.has(char)),

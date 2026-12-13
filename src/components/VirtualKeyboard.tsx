@@ -59,6 +59,16 @@ const FINGER_ZONES: Record<string, string> = {
   "<": "left-pinky",
 };
 
+const AZERBAIJANI_FINGER_ZONES: Record<string, string> = {
+  ü: "left-ring",
+  ı: "right-pinky",
+  ə: "right-pinky",
+  ö: "right-pinky",
+  ç: "right-middle",
+  ş: "right-ring",
+  ".": "right-pinky",
+};
+
 interface VirtualKeyboardProps {
   unlockedKeys: readonly string[];
   nextKey: string | undefined;
@@ -102,14 +112,14 @@ export function VirtualKeyboard({
               return (
                 <div
                   className="keyboard-key"
-                  data-zone={locale === "tr" && (key === "i" || key === ",") ? "right-pinky" : FINGER_ZONES[key]}
+                  data-zone={locale === "az" ? AZERBAIJANI_FINGER_ZONES[key] ?? FINGER_ZONES[key] : locale === "tr" && (key === "i" || key === ",") ? "right-pinky" : FINGER_ZONES[key]}
                   data-state={flash}
                   data-next={isNext || undefined}
                   data-locked={!isUnlocked || undefined}
                   key={key}
                   aria-label={`${key}${key === "f" || key === "j" ? `, ${t.homeKey}` : ""}`}
                 >
-                  <span>{key}</span>
+                  <span>{key.toLocaleUpperCase(locale)}</span>
                   {(key === "f" || key === "j") && <i className="home-bump" />}
                 </div>
               );
@@ -132,7 +142,7 @@ export function VirtualKeyboard({
           </div>
         </div>
       </div>
-      {locale === "tr" && <p className="keyboard-layout-hint">{t.keyboardHint}</p>}
+      {t.keyboardHint && <p className="keyboard-layout-hint">{t.keyboardHint}</p>}
     </section>
   );
 }

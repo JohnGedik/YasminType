@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { BrandMark } from "./BrandMark";
 import { CloudSync } from "./CloudSync";
 import { LevelModal } from "./LevelModal";
@@ -11,9 +12,9 @@ import { YasminCoachBanner } from "./YasminCoachBanner";
 import { WelcomeDialog } from "./WelcomeDialog";
 import { useKeySounds } from "./useKeySounds";
 import { useLessonTimer } from "./useLessonTimer";
-import { createDrill, formatKeys, getLevel, getLevels, LEVELS, TURKISH_LEVELS } from "@/lib/levelConfig";
+import { AZERBAIJANI_LEVELS, createDrill, formatKeys, getLevel, getLevels, LEVELS, TURKISH_LEVELS } from "@/lib/levelConfig";
 import { createBackup, parseBackup } from "@/lib/backup";
-import { LOCALE_STORAGE_KEY, normalizeKey, resolveLocale } from "@/lib/locale";
+import { LANGUAGE_NAMES, LOCALE_STORAGE_KEY, normalizeKey, resolveLocale, SUPPORTED_LOCALES } from "@/lib/locale";
 import { MESSAGES } from "@/lib/messages";
 import {
   activeStreak,
@@ -21,6 +22,7 @@ import {
   parseStoredProgress,
   PROGRESS_STORAGE_KEY,
   TURKISH_PROGRESS_STORAGE_KEY,
+  AZERBAIJANI_PROGRESS_STORAGE_KEY,
   recordLesson,
   THEME_STORAGE_KEY,
 } from "@/lib/progress";
@@ -50,11 +52,13 @@ function introMessage(levelId: number, locale: AppLocale): CoachMessage {
   };
 }
 
-export function YasminTypeApp() {
-  const [locale, setLocale] = useState<AppLocale>("en");
+export function YasminTypeApp({ initialLocale, children }: { initialLocale?: AppLocale; children?: ReactNode }) {
+  const router = useRouter();
+  const [locale, setLocale] = useState<AppLocale>(initialLocale ?? "en");
   const [progressByLocale, setProgressByLocale] = useState<Record<AppLocale, UserProgress>>({
     en: DEFAULT_PROGRESS,
     tr: DEFAULT_PROGRESS,
+    az: DEFAULT_PROGRESS,
   });
   const [selectedLevel, setSelectedLevel] = useState(1);
   const [drill, setDrill] = useState(INITIAL_DRILL);
@@ -65,7 +69,7 @@ export function YasminTypeApp() {
   const [focusKeys, setFocusKeys] = useState<string[]>([]);
   const [drillId, setDrillId] = useState(0);
   const [lastStroke, setLastStroke] = useState<KeystrokeEvent | null>(null);
-  const [coachMessage, setCoachMessage] = useState<CoachMessage>(introMessage(1, "en"));
+  const [coachMessage, setCoachMessage] = useState<CoachMessage>(introMessage(1, initialLocale ?? "en"));
   const [modal, setModal] = useState<"levels" | "result" | null>(null);
   const [result, setResult] = useState<LessonResult | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -75,6 +79,8 @@ export function YasminTypeApp() {
   const [today, setToday] = useState<Date | null>(null);
   const completionLock = useRef(false);
   const backupInput = useRef<HTMLInputElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const practiceRef = useRef<HTMLDivElement>(null);
   const { elapsedSeconds, running, paused, start, stop, reset } = useLessonTimer();
   const { enabled: soundEnabled, error: soundError, toggle: toggleSound, play: playSound } = useKeySounds();
 
@@ -90,13 +96,39 @@ export function YasminTypeApp() {
   const bestThisLevel = progress.bestByLevel[selectedLevel]?.wpm ?? 0;
 
   useEffect(() => {
+    const header = headerRef.current;
+    const practice = practiceRef.current;
+    if (!header || !practice) return;
+    const observer = new ResizeObserver(() => {
+      practice.style.setProperty("--practice-header-height", `${header.getBoundingClientRect().height}px`);
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const practice = practiceRef.current;
+    const header = headerRef.current;
+    if (!practice || !header) return;
+    const top = practice.getBoundingClientRect().top + window.scrollY - header.getBoundingClientRect().height - 8;
+    window.scrollTo({ top, behavior: "instant" });
+  }, [running]);
+
+  useEffect(() => {
     const timer = window.setTimeout(() => {
-      const selectedLocale = resolveLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY), navigator.language);
+      const selectedLocale = initialLocale ?? resolveLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY), navigator.language);
+      const query = new URLSearchParams(window.location.search);
+      if (!initialLocale && !query.has("code") && !query.has("error") && !window.location.hash) {
+        router.replace(`/${selectedLocale}${window.location.search}`);
+        return;
+      }
       const storedEnglish = parseStoredProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY), LEVELS.length);
       const storedTurkish = parseStoredProgress(window.localStorage.getItem(TURKISH_PROGRESS_STORAGE_KEY), TURKISH_LEVELS.length);
+      const storedAzerbaijani = parseStoredProgress(window.localStorage.getItem(AZERBAIJANI_PROGRESS_STORAGE_KEY), AZERBAIJANI_LEVELS.length);
       const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
       const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setProgressByLocale({ en: storedEnglish, tr: storedTurkish });
+      setProgressByLocale({ en: storedEnglish, tr: storedTurkish, az: storedAzerbaijani });
       setLocale(selectedLocale);
       setToday(new Date());
       setDrill(createDrill(getLevel(1, selectedLocale)));
@@ -106,12 +138,13 @@ export function YasminTypeApp() {
       setHydrated(true);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [initialLocale, router]);
 
   useEffect(() => {
     if (!hydrated) return;
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.en));
     window.localStorage.setItem(TURKISH_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.tr));
+    window.localStorage.setItem(AZERBAIJANI_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.az));
   }, [hydrated, progressByLocale]);
 
   useEffect(() => {
@@ -161,9 +194,8 @@ export function YasminTypeApp() {
     if (nextLocale === locale) return;
     if (running && modal !== "result" && !window.confirm(t.confirmSwitch)) return;
     window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
-    setLocale(nextLocale);
-    startDrill(1, nextLocale);
-  }, [locale, modal, running, startDrill, t.confirmSwitch]);
+    router.push(`/${nextLocale}`);
+  }, [locale, modal, router, running, t.confirmSwitch]);
 
   const finishLesson = useCallback(
     (nextResults: CharacterResult[], nextCorrect: number, nextAttempts: number) => {
@@ -294,7 +326,7 @@ export function YasminTypeApp() {
 
   return (
     <main className="app-shell">
-      <header className="app-header">
+      <header ref={headerRef} className="app-header">
         <div className="header-inner">
           <BrandMark />
           <nav className="header-actions" aria-label={t.navigation}>
@@ -303,8 +335,17 @@ export function YasminTypeApp() {
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </button>
             <div className="language-switch" role="group" aria-label={t.language}>
-              <button type="button" lang="en" aria-label="English" title="English" aria-pressed={locale === "en"} disabled={!hydrated} onClick={() => switchLocale("en")}>EN</button>
-              <button type="button" lang="tr" aria-label="Türkçe" title="Türkçe" aria-pressed={locale === "tr"} disabled={!hydrated} onClick={() => switchLocale("tr")}>TR</button>
+              {SUPPORTED_LOCALES.map((language) => (
+                <a key={language} href={`/${language}`} hrefLang={language} lang={language}
+                  aria-label={LANGUAGE_NAMES[language]}
+                  title={LANGUAGE_NAMES[language]}
+                  aria-current={locale === language ? "page" : undefined}
+                  onClick={(event) => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    if (hydrated) switchLocale(language);
+                  }}>{language.toUpperCase()}</a>
+              ))}
             </div>
             <button
               className="sound-button"
@@ -349,6 +390,7 @@ export function YasminTypeApp() {
           messages={t}
         />
 
+        <div ref={practiceRef} className="practice-workspace" data-practicing={running || undefined}>
         <div className="lesson-heading">
           <div>
             <span className="eyebrow">{t.level(selectedLevel)} · {focusKeys.length ? t.focusLabel : formatKeys(level.newKeys, locale)}</span>
@@ -379,6 +421,7 @@ export function YasminTypeApp() {
           locale={locale}
           messages={t}
         />
+        </div>
 
         <section className="progress-strip" aria-label={t.overallProgress}>
           <div className="progress-copy">
@@ -438,6 +481,7 @@ export function YasminTypeApp() {
           </div>
         </section>
         <CloudSync progress={progressByLocale} ready={hydrated} onReplace={replaceProgress} messages={t} />
+        {children}
       </div>
 
       <footer className="app-footer">

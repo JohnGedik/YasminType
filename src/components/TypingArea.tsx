@@ -26,16 +26,28 @@ export function TypingArea({
   onBackspace,
 }: TypingAreaProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (ready && !paused) inputRef.current?.focus({ preventScroll: true });
   }, [text, ready, paused]);
 
+  useEffect(() => {
+    const container = textRef.current;
+    const cursor = container?.querySelector<HTMLElement>(".target-char.current");
+    if (!container || !cursor) return;
+    const bounds = container.getBoundingClientRect();
+    const position = cursor.getBoundingClientRect();
+    if (position.top < bounds.top + 8 || position.bottom > bounds.bottom - 8) {
+      container.scrollTop += position.top - bounds.top - (bounds.height - position.height) / 2;
+    }
+  }, [results.length, text]);
+
   return (
     <section
       className="typing-card"
       aria-label={t.typingPractice}
-      onClick={() => inputRef.current?.focus()}
+      onClick={() => inputRef.current?.focus({ preventScroll: true })}
     >
       <div className="typing-card-topline">
         <span role="status">{paused ? t.paused : active ? t.inProgress : t.ready}</span>
@@ -46,7 +58,7 @@ export function TypingArea({
         <span style={{ width: `${(results.length / text.length) * 100}%` }} />
       </div>
 
-      <div className="target-text" aria-hidden="true">
+      <div ref={textRef} className="target-text" aria-hidden="true">
         {Array.from(text).map((char, index) => {
           const result = results[index];
           const state = result

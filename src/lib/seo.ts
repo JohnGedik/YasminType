@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import type { AppLocale } from "./types";
+
+export const SITE_URL = "https://yasmin-type.app";
+export const LANGUAGE_URLS = {
+  en: `${SITE_URL}/en`,
+  tr: `${SITE_URL}/tr`,
+  az: `${SITE_URL}/az`,
+  "x-default": SITE_URL,
+};
+
+export const SEO_COPY = {
+  en: {
+    title: "YasminType | Free English Touch Typing Practice",
+    description: "Learn touch typing with free English QWERTY lessons. Build speed and accuracy with guided drills, a virtual keyboard, and personalized mistake practice.",
+    heading: "Learn touch typing, one calm lesson at a time",
+    intro: "YasminType is a free online typing tutor for English QWERTY, Turkish-Q, and Azerbaijani Latin Q keyboards. Start with F and J, then gradually learn more keys with guided practice.",
+    featuresTitle: "Typing practice that grows with you",
+    features: [
+      "Progressive lessons introduce new keys and use only the keys you have learned.",
+      "Track words per minute (WPM), accuracy, and mistakes as you type.",
+      "Reach at least 95% accuracy and the lesson speed target to unlock the next level.",
+      "Review missed keys and build confidence with focused practice.",
+      "Keep progress in your browser, export a backup, or sign in optionally to sync your account.",
+    ],
+    faqTitle: "Frequently asked questions",
+    faqs: [
+      { question: "Is YasminType free?", answer: "Yes. You can practice typing for free without creating an account." },
+      { question: "How is typing speed calculated?", answer: "WPM is the number of currently correct characters divided by five and active practice minutes. Mistakes still count against accuracy even when corrected." },
+      { question: "Can I practice with a Turkish keyboard?", answer: "Yes. Choose TR for Turkish-Q lessons and select the Turkish-Q keyboard layout on your device." },
+      { question: "Do I need to sign in?", answer: "No. Guest progress is saved in this browser. Optional sign-in lets you save progress to your account when account sync is configured." },
+    ],
+  },
+  tr: {
+    title: "YasminType | Ücretsiz Türkçe Q Klavye ve On Parmak Çalışması",
+    description: "Türkçe Q klavye ile on parmak yazmayı öğrenin. Ücretsiz yazma dersleri, hız ve doğruluk takibi, sanal klavye ve hatalı tuşlara özel alıştırmalar.",
+    heading: "On parmak yazmayı adım adım öğrenin",
+    intro: "YasminType, Türkçe Q, İngilizce QWERTY ve Azerbaycanca Latin Q klavyeler için ücretsiz bir çevrimiçi yazma eğitmenidir. F ve J tuşlarıyla başlayın, rehberli alıştırmalarla yeni tuşları adım adım öğrenin.",
+    featuresTitle: "Sizinle birlikte gelişen klavye alıştırmaları",
+    features: [
+      "Seviyeler yeni tuşları adım adım tanıtır; alıştırmalarda yalnızca öğrendiğiniz tuşlar kullanılır.",
+      "Yazarken dakikadaki kelime sayınızı (KDM), doğruluğunuzu ve hatalarınızı takip edin.",
+      "Yeni seviyeyi açmak için en az %95 doğruluğa ve dersin hız hedefine ulaşın.",
+      "Hatalı tuşları inceleyin ve odaklı alıştırmalarla kendinizi geliştirin.",
+      "İlerlemenizi tarayıcıda saklayın, yedek indirin veya isterseniz giriş yaparak hesabınıza kaydedin.",
+    ],
+    faqTitle: "Sık sorulan sorular",
+    faqs: [
+      { question: "YasminType ücretsiz mi?", answer: "Evet. Hesap oluşturmadan ücretsiz klavye alıştırması yapabilirsiniz." },
+      { question: "Yazma hızı nasıl hesaplanır?", answer: "Dakikadaki kelime sayısı, mevcut doğru karakter sayısının beşe ve aktif alıştırma dakikasına bölünmesiyle hesaplanır. Düzeltilen hatalar da doğruluk oranını etkiler." },
+      { question: "Türkçe Q klavye ile çalışabilir miyim?", answer: "Evet. Türkçe Q dersleri için TR seçeneğini ve cihazınızda Türkçe Q klavye düzenini seçin." },
+      { question: "Giriş yapmam gerekiyor mu?", answer: "Hayır. Misafir ilerlemesi bu tarayıcıya kaydedilir. Hesap eşitleme ayarlandığında isteğe bağlı giriş yaparak ilerlemenizi hesabınıza kaydedebilirsiniz." },
+    ],
+  },
+  az: {
+    title: "YasminType | Azərbaycan Dilində Pulsuz Onbarmaq Yazı Məşqi",
+    description: "Azərbaycan Latin Q klaviaturası ilə onbarmaq yazmağı öyrənin. Pulsuz dərslər, sürət və dəqiqlik izləmə, virtual klaviatura və səhv düymələrə xüsusi məşqlər.",
+    heading: "Onbarmaq yazmağı addım-addım öyrənin",
+    intro: "YasminType Azərbaycan Latin Q, Türk Q və İngilis QWERTY klaviaturaları üçün pulsuz onlayn yazı məşqçisidir. F və J düymələrindən başlayın, yeni hərfləri tədricən öyrənin.",
+    featuresTitle: "Sizinlə birlikdə inkişaf edən məşqlər",
+    features: [
+      "Dərslər yeni düymələri addım-addım təqdim edir və yalnız öyrəndiyiniz düymələrdən istifadə edir.",
+      "Yazarkən dəqiqədə söz sayını, dəqiqliyi və səhvləri izləyin.",
+      "Növbəti səviyyəni açmaq üçün ən azı 95% dəqiqliyə və sürət hədəfinə çatın.",
+      "Səhv yazılmış düymələri nəzərdən keçirin və hədəfli məşqlərlə inkişaf edin.",
+      "İrəliləyişinizi brauzerdə saxlayın, ehtiyat nüsxə endirin və ya hesabınıza daxil olun.",
+    ],
+    faqTitle: "Tez-tez verilən suallar",
+    faqs: [
+      { question: "YasminType pulsuzdur?", answer: "Bəli. Hesab yaratmadan pulsuz yazı məşqi edə bilərsiniz." },
+      { question: "Yazı sürəti necə hesablanır?", answer: "Dəqiqədə söz sayı cari düzgün simvolların sayının beşə və aktiv məşq dəqiqələrinə bölünməsi ilə hesablanır. Düzəldilmiş səhvlər də dəqiqliyə təsir edir." },
+      { question: "Hansı Azərbaycan klaviaturası dəstəklənir?", answer: "Azərbaycan (Latın) Q klaviaturası dəstəklənir. AZ seçin və cihazınızda bu düzülüşü aktiv edin. Ə, İ, ı, Ğ, Ö, Ü, Ç və Ş hərfləri üçün ayrıca məşqlər var." },
+      { question: "Hesaba daxil olmalıyam?", answer: "Xeyr. Qonaq irəliləyişi bu brauzerdə saxlanılır. Hesab sinxronizasiyası qurulduqda daxil olaraq irəliləyişinizi hesabınızda da saxlaya bilərsiniz." },
+    ],
+  },
+};
+
+const OG_LOCALES: Record<AppLocale, string> = { en: "en_US", tr: "tr_TR", az: "az_AZ" };
+
+export function pageMetadata(locale: AppLocale): Metadata {
+  const copy = SEO_COPY[locale];
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: copy.title,
+    description: copy.description,
+    alternates: { canonical: LANGUAGE_URLS[locale], languages: LANGUAGE_URLS },
+    robots: { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      siteName: "YasminType",
+      title: copy.title,
+      description: copy.description,
+      url: LANGUAGE_URLS[locale],
+      locale: OG_LOCALES[locale],
+      alternateLocale: Object.entries(OG_LOCALES).filter(([language]) => language !== locale).map(([, value]) => value),
+      images: [{ url: `${SITE_URL}/share-image`, width: 1200, height: 630, alt: "YasminType" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: copy.title,
+      description: copy.description,
+      images: [`${SITE_URL}/share-image`],
+    },
+  };
+}

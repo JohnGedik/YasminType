@@ -5,6 +5,7 @@ export function emptyProgress(): ProgressByLocale {
   return {
     en: { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] },
     tr: { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] },
+    az: { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] },
   };
 }
 

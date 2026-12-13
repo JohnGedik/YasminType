@@ -1,4 +1,5 @@
-import { LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { AZERBAIJANI_LEVELS, LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { DEFAULT_PROGRESS } from "./progress.ts";
 import type { AppLocale, UserProgress } from "./types";
 
 export type ProgressByLocale = Record<AppLocale, UserProgress>;
@@ -51,7 +52,23 @@ export function isValidProgress(value: unknown, levelCount: number): value is Us
 export function isProgressByLocale(value: unknown): value is ProgressByLocale {
   return isRecord(value) &&
     isValidProgress(value.en, LEVELS.length) &&
-    isValidProgress(value.tr, TURKISH_LEVELS.length);
+    isValidProgress(value.tr, TURKISH_LEVELS.length) &&
+    isValidProgress(value.az, AZERBAIJANI_LEVELS.length);
+}
+
+export function readProgressByLocale(value: unknown): ProgressByLocale {
+  if (!isRecord(value) || !isValidProgress(value.en, LEVELS.length) || !isValidProgress(value.tr, TURKISH_LEVELS.length)) {
+    throw new Error("Invalid progress");
+  }
+  if (!Object.hasOwn(value, "az")) {
+    return {
+      en: value.en,
+      tr: value.tr,
+      az: { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] },
+    };
+  }
+  if (!isProgressByLocale(value)) throw new Error("Invalid Azerbaijani progress");
+  return value;
 }
 
 export function createBackup(progress: ProgressByLocale): string {
@@ -60,8 +77,8 @@ export function createBackup(progress: ProgressByLocale): string {
 
 export function parseBackup(text: string): ProgressByLocale {
   const value: unknown = JSON.parse(text);
-  if (!isRecord(value) || value.app !== "YasminType" || value.version !== 1 || !isProgressByLocale(value.progress)) {
+  if (!isRecord(value) || value.app !== "YasminType" || value.version !== 1) {
     throw new Error("Invalid YasminType backup");
   }
-  return value.progress;
+  return readProgressByLocale(value.progress);
 }

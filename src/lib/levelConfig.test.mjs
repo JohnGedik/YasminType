@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDrill, LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { AZERBAIJANI_LEVELS, createDrill, LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
 import { KEYBOARD_ROWS } from "./keyboard.ts";
 
 test("drills contain only unlocked keys and revisit every newly introduced key", () => {
-  for (const level of [...LEVELS, ...TURKISH_LEVELS]) {
+  for (const level of [...LEVELS, ...TURKISH_LEVELS, ...AZERBAIJANI_LEVELS]) {
     for (let iteration = 0; iteration < 50; iteration += 1) {
       const drill = createDrill(level);
       const allowed = new Set([...level.unlockedKeys, " "]);
@@ -40,7 +40,7 @@ test("drills prefer unlocked real words when available", () => {
 });
 
 test("focused drills revisit each selected unlocked key without introducing locked keys", () => {
-  for (const levels of [LEVELS, TURKISH_LEVELS]) {
+  for (const levels of [LEVELS, TURKISH_LEVELS, AZERBAIJANI_LEVELS]) {
     const level = levels[7];
     const focus = [level.unlockedKeys[0], level.unlockedKeys[3]];
     const drill = createDrill(level, () => 0.3, focus);
@@ -49,4 +49,18 @@ test("focused drills revisit each selected unlocked key without introducing lock
   }
   const spaces = createDrill(LEVELS[0], () => 0.3, [" "]);
   assert.ok([...spaces].filter((char) => char === " ").length >= 2);
+});
+
+test("Azerbaijani Latin Q covers the alphabet on its actual keyboard positions", () => {
+  assert.deepEqual(KEYBOARD_ROWS.az[1], ["q", "ü", "e", "r", "t", "y", "u", "i", "o", "p", "ö", "ğ"]);
+  assert.deepEqual(KEYBOARD_ROWS.az[2].slice(8), ["l", "ı", "ə"]);
+  assert.deepEqual(KEYBOARD_ROWS.az[3].slice(7), ["ç", "ş", "."]);
+  const displayed = new Set(KEYBOARD_ROWS.az.flat());
+  for (const level of AZERBAIJANI_LEVELS) {
+    assert.ok(level.newKeys.every((key) => displayed.has(key)));
+  }
+  const allKeys = new Set(AZERBAIJANI_LEVELS.at(-1).unlockedKeys);
+  for (const key of "abcçdeəfgğhxıijkqlmnoöprsştuüvyz") assert.ok(allKeys.has(key), key);
+  const drill = createDrill(AZERBAIJANI_LEVELS[4], () => 0);
+  assert.ok(drill.split(" ").includes("əl"));
 });

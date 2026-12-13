@@ -2,7 +2,7 @@
 
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isProgressByLocale, type ProgressByLocale } from "@/lib/backup";
+import { readProgressByLocale, type ProgressByLocale } from "@/lib/backup";
 import { emptyProgress, needsProgressChoice, sameProgress } from "@/lib/cloudProgress";
 import type { Messages } from "@/lib/messages";
 
@@ -22,10 +22,10 @@ async function readRemote(client: SupabaseClient, userId: string): Promise<Remot
   if (!data) return { revision: 0, progress: null };
   const revision: unknown = data.revision;
   const progress: unknown = data.progress;
-  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1 || !isProgressByLocale(progress)) {
+  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 1) {
     throw new Error("Invalid account progress");
   }
-  return { revision, progress };
+  return { revision, progress: readProgressByLocale(progress) };
 }
 
 export function CloudSync({
@@ -181,7 +181,7 @@ export function CloudSync({
     setAuthBusy(true);
     setAuthMessage(null);
     try {
-      const redirectTo = `${window.location.origin}/`;
+      const redirectTo = `${window.location.origin}${window.location.pathname}`;
       const result = provider === "email"
         ? await client.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } })
         : await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
@@ -241,9 +241,9 @@ export function CloudSync({
           {status === "conflict" && remote && (
             <div className="cloud-conflict">
               <p>{t.cloudConflictDetail}</p>
-              <p>{t.cloudDeviceSummary(progress.en.completedSessions, progress.tr.completedSessions)}</p>
+              <p>{t.cloudDeviceSummary(progress.en.completedSessions, progress.tr.completedSessions, progress.az.completedSessions)}</p>
               <p>{remote.progress
-                ? t.cloudAccountSummary(remote.progress.en.completedSessions, remote.progress.tr.completedSessions)
+                ? t.cloudAccountSummary(remote.progress.en.completedSessions, remote.progress.tr.completedSessions, remote.progress.az.completedSessions)
                 : t.cloudAccountEmpty}</p>
               <div className="backup-actions">
                 <button type="button" className="primary-button" onClick={() => void save(progressRef.current, remote.revision)}>{t.cloudUseDevice}</button>

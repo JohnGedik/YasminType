@@ -18,3 +18,13 @@ test("progress comparison ignores object key ordering", () => {
   right.en.bestByLevel = { 1: { attempts: 1, accuracy: 90, wpm: 10 } };
   assert.equal(sameProgress(left, right), true);
 });
+
+test("Azerbaijani progress participates in cloud conflicts independently", () => {
+  const local = emptyProgress();
+  const remote = emptyProgress();
+  local.az.completedSessions = 1;
+  assert.equal(needsProgressChoice(local, remote), true);
+  assert.equal(sameProgress(local, remote), false);
+  assert.deepEqual(local.en, remote.en);
+  assert.deepEqual(local.tr, remote.tr);
+});
