@@ -241,9 +241,9 @@ export function CloudSync({
           {status === "conflict" && remote && (
             <div className="cloud-conflict">
               <p>{t.cloudConflictDetail}</p>
-              <p>{t.cloudDeviceSummary(progress.en.completedSessions, progress.tr.completedSessions, progress.az.completedSessions)}</p>
+              <p>{t.cloudDeviceSummary(progress.en.completedSessions, progress.tr.completedSessions, progress.az.completedSessions, progress.es.completedSessions)}</p>
               <p>{remote.progress
-                ? t.cloudAccountSummary(remote.progress.en.completedSessions, remote.progress.tr.completedSessions, remote.progress.az.completedSessions)
+                ? t.cloudAccountSummary(remote.progress.en.completedSessions, remote.progress.tr.completedSessions, remote.progress.az.completedSessions, remote.progress.es.completedSessions)
                 : t.cloudAccountEmpty}</p>
               <div className="backup-actions">
                 <button type="button" className="primary-button" onClick={() => void save(progressRef.current, remote.revision)}>{t.cloudUseDevice}</button>

@@ -74,6 +74,23 @@ const AZERBAIJANI_LEVEL_TITLES = [
   "İşarələrlə məşq",
 ] as const;
 
+const SPANISH_KEY_GROUPS = [
+  ["f", "j"], ["d", "k"], ["s", "l"], ["a", "ñ"], ["g", "h"],
+  ["r", "u"], ["e", "i"], ["w", "o"], ["q", "p"], ["t", "y"],
+  ["v", "n"], ["c", "m"], ["x", "b"], ["z", "á", "é", "í", "ó", "ú", "ü"],
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  ["'", ",", ".", "-"],
+] as const;
+
+const SPANISH_LEVEL_TITLES = [
+  "Encuentra tus apoyos", "Amplía la fila inicial", "Calma y equilibrio",
+  "Completa la fila inicial", "La eñe española", "Ritmo en la fila superior",
+  "Vocales y ritmo", "Abre las manos", "Alcanza los extremos",
+  "Cruza el teclado", "Flujo en la fila inferior", "Fingers equilibrados",
+  "Control de esquinas", "Vocales con tilde", "Números con ritmo",
+  "Puntuación segura",
+] as const;
+
 const PRACTICE_WORDS = [
   "as",
   "add",
@@ -190,6 +207,19 @@ const AZERBAIJANI_WORDS = [
   "yeni", "yol", "zaman", "zərif",
 ];
 
+const SPANISH_WORDS = [
+  "a", "ala", "alma", "amor", "andar", "animal", "año", "azul",
+  "bajo", "bien", "boca", "bonito", "brisa", "casa", "calma", "campo",
+  "cielo", "claro", "color", "con", "corazón", "día", "dulce", "él",
+  "familia", "fácil", "feliz", "flor", "fuerte", "gente", "gran",
+  "gracia", "hoja", "hogar", "hora", "idea", "jardín", "joven",
+  "lago", "leer", "libro", "luz", "mano", "mar", "mañana", "mejor",
+  "mesa", "música", "niño", "noche", "nuevo", "nube", "ojos", "pan",
+  "papel", "paso", "paz", "pequeño", "piedra", "río", "rojo", "rosa",
+  "sal", "sol", "sombra", "sonrisa", "sueño", "también", "tiempo",
+  "tierra", "todo", "tranquilo", "verde", "vida", "viento", "voz",
+];
+
 const SENTENCES: Record<AppLocale, readonly string[]> = {
   en: [
     "a fresh field", "find a safe place", "a little green leaf", "the sun is warm",
@@ -209,6 +239,12 @@ const SENTENCES: Record<AppLocale, readonly string[]> = {
     "hər gün bir az məşq et.", "sakit və diqqətli yaz.", "kiçik addımlarla irəlilə.",
     "bu gün hava gözəldir.", "yeni sözlər öyrən.", "əvvəl dəqiqlik sonra sürət.",
   ],
+  es: [
+    "un día nuevo", "el sol brilla", "una hoja verde", "paso a paso",
+    "respira con calma", "pequeños avances", "aprender con paciencia",
+    "la mañana es tranquila.", "el jardín crece cada día.",
+    "la música alegra.", "escribe despacio y con cuidado.",
+  ],
 };
 
 function makeLevels(
@@ -226,6 +262,8 @@ function makeLevels(
         ? `${id}. səviyyədə ${formatKeys(newKeys, locale)} düymələri əlavə olunur.`
         : locale === "tr"
         ? `${id}. seviyede ${formatKeys(newKeys, locale)} tuşları eklenir.`
+        : locale === "es"
+        ? `El nivel ${id} añade ${formatKeys(newKeys, locale)}.`
         : `Level ${id} adds ${formatKeys(newKeys, locale)}.`,
       newKeys,
       unlockedKeys: groups.slice(0, id).flat(),
@@ -238,9 +276,10 @@ function makeLevels(
 export const LEVELS = makeLevels("en", KEY_GROUPS, LEVEL_TITLES);
 export const TURKISH_LEVELS = makeLevels("tr", TURKISH_KEY_GROUPS, TURKISH_LEVEL_TITLES);
 export const AZERBAIJANI_LEVELS = makeLevels("az", AZERBAIJANI_KEY_GROUPS, AZERBAIJANI_LEVEL_TITLES);
+export const SPANISH_LEVELS = makeLevels("es", SPANISH_KEY_GROUPS, SPANISH_LEVEL_TITLES);
 
 export function getLevels(locale: AppLocale): readonly LevelDefinition[] {
-  return { en: LEVELS, tr: TURKISH_LEVELS, az: AZERBAIJANI_LEVELS }[locale];
+  return { en: LEVELS, tr: TURKISH_LEVELS, az: AZERBAIJANI_LEVELS, es: SPANISH_LEVELS }[locale];
 }
 
 export function getLevel(levelId: number, locale: AppLocale = "en"): LevelDefinition {
@@ -251,7 +290,7 @@ export function getLevel(levelId: number, locale: AppLocale = "en"): LevelDefini
 export function formatKeys(keys: readonly string[], locale: AppLocale = "en"): string {
   const display = keys.map((key) => key.toLocaleUpperCase(locale));
   if (display.length === 1) return display[0];
-  const conjunction = { en: "and", tr: "ve", az: "və" }[locale];
+  const conjunction = { en: "and", tr: "ve", az: "və", es: "y" }[locale];
   return `${display.slice(0, -1).join(", ")} ${conjunction} ${display.at(-1)}`;
 }
 
@@ -272,7 +311,7 @@ export function createDrill(
   focusKeys: readonly string[] = [],
 ): string {
   const allowed = new Set(level.unlockedKeys);
-  const vocabulary = { en: PRACTICE_WORDS, tr: TURKISH_WORDS, az: AZERBAIJANI_WORDS }[level.locale];
+  const vocabulary = { en: PRACTICE_WORDS, tr: TURKISH_WORDS, az: AZERBAIJANI_WORDS, es: SPANISH_WORDS }[level.locale];
   const words = vocabulary.filter((word) => [...word].every((char) => allowed.has(char)));
   const sentences = SENTENCES[level.locale].filter((sentence) =>
     [...sentence].every((char) => char === " " || allowed.has(char)),

@@ -40,7 +40,7 @@ Use a **new Supabase project for YasminType**, separate from any other applicati
 
 1. In the Supabase SQL editor for the new project, run [`supabase/migrations/20260701000000_progress.sql`](supabase/migrations/20260701000000_progress.sql). It enables row-level security for reads and uses an authenticated, revision-checked function for writes.
 2. Copy [`.env.example`](.env.example) to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the project's API settings. The legacy anon key is also supported. Never put a secret or service-role key in these public variables.
-3. In Supabase Authentication, enable email and Google sign-in. Set the site URL to `https://yasmin-type.app` and add `https://yasmin-type.app/en`, `https://yasmin-type.app/tr`, and `https://yasmin-type.app/az` to the redirect allow list, along with corresponding localhost URLs for testing. Configure Google OAuth credentials and the Supabase callback URL shown in the Google provider settings in Google Cloud. Configure an appropriate email sender for production.
+3. In Supabase Authentication, enable email and Google sign-in. Set the site URL to `https://yasmin-type.app` and add `https://yasmin-type.app/en`, `https://yasmin-type.app/tr`, `https://yasmin-type.app/az`, and `https://yasmin-type.app/es` to the redirect allow list, along with corresponding localhost URLs for testing. Configure Google OAuth credentials and the Supabase callback URL shown in the Google provider settings in Google Cloud. Configure an appropriate email sender for production.
 4. Add the same **public** variables to the Vercel project and redeploy. Next.js embeds these values at build time; changing them requires a new build.
 
 Email sign-in uses a PKCE magic link, which must be opened in the same browser and device where it was requested. Google returns to the application after authentication. Account setup, provider credentials, allowed redirects, email delivery, and the migration must be configured and tested in the new Supabase project; this repository does not provision them.
@@ -51,7 +51,7 @@ Export a JSON backup before replacing progress. Import validates the file and as
 
 ## Practice and scoring
 
-YasminType initially selects Azerbaijani Latin Q for Azerbaijani browser languages, Turkish Q for Turkish, and English QWERTY otherwise. Use the EN | TR | AZ controls to switch languages; an explicit choice takes precedence over the browser language, and each language's progress is stored separately. Switching during an unfinished lesson requires confirmation. Select the corresponding keyboard layout in your operating system or mobile keyboard; the website cannot change the device layout for you.
+YasminType initially selects Azerbaijani Latin Q for Azerbaijani browser languages, Turkish Q for Turkish, Spanish for Spanish browser locales, and English QWERTY otherwise. Use the EN | TR | AZ | ES controls to switch languages; an explicit choice takes precedence over the browser language, and each language's progress is stored separately. Switching during an unfinished lesson requires confirmation. Select the corresponding keyboard layout in your operating system or mobile keyboard; the website cannot change the device layout for you.
 
 Azerbaijani has 19 progressive levels, localized coaching and lessons, and locale-aware İ/i and I/ı handling. It uses the [Azerbaijani Latin Q layout](https://kbdlayout.info/kbdazel) (Windows `0000042c`), not the separate non-Q “Azerbaijani (Standard)” layout. Its top letter row is `q ü e r t y u i o p ö ğ`; the home row ends with `l ı ə`.
 
@@ -63,7 +63,7 @@ The practice workspace fits the available viewport below the header. During an a
 
 ## Search visibility
 
-English (`/en`), Turkish (`/tr`), and Azerbaijani (`/az`) are separate statically rendered pages, with localized HTML language, titles, descriptions, visible introductory content, FAQs, and crawlable language links. Explicit language URLs take precedence over saved preferences or browser language. The root URL selects a language in the browser; old authentication callbacks at the root still work.
+English (`/en`), Turkish (`/tr`), Azerbaijani (`/az`), and Spanish (`/es`) are separate statically rendered pages, with localized HTML language, titles, descriptions, visible introductory content, FAQs, and crawlable language links. Explicit language URLs take precedence over saved preferences or browser language. The root URL selects a language in the browser; old authentication callbacks at the root still work.
 
 Canonical URLs and reciprocal `hreflang` links use `https://yasmin-type.app`, with the root as `x-default`. The sitemap lists all canonical language pages. Robots allow crawling, and WebApplication structured data and a generated social sharing image describe the tutor without invented ratings.
 

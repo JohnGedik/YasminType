@@ -17,6 +17,21 @@ test("an explicit language choice overrides the browser language", () => {
   assert.equal(resolveLocale("az", "tr-TR"), "az");
 });
 
+test("Spanish browser locale is resolved to Spanish", () => {
+  assert.equal(resolveLocale(null, "es"), "es");
+  assert.equal(resolveLocale(null, "es-MX"), "es");
+  assert.equal(resolveLocale("tr", "es-ES"), "tr");
+});
+
+test("unsupported or missing browser languages fall back to English", () => {
+  for (const language of ["", "de", "de-DE", "fr-FR", "it-IT", "pt-BR", "invalid"]) {
+    assert.equal(resolveLocale(null, language), "en");
+  }
+  assert.equal(resolveLocale("invalid", ""), "en");
+  assert.equal(resolveLocale(null, "de-DE,es-MX"), "en");
+  assert.equal(resolveLocale(null, "en-US"), "en");
+});
+
 test("Azerbaijani browser locale and casing include dotted/dotless I and schwa", () => {
   for (const language of ["az", "az-AZ", "az-Latn-AZ"]) assert.equal(resolveLocale(null, language), "az");
   assert.equal(resolveLocale("en", "az-AZ"), "en");

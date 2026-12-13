@@ -27,10 +27,11 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
       {copy.faqs.map((faq) => (
         <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>
       ))}
-      <nav aria-label={{ en: "Practice languages", tr: "Alıştırma dilleri", az: "Məşq dilləri" }[locale]}>
+      <nav aria-label={{ en: "Practice languages", tr: "Alıştırma dilleri", az: "Məşq dilləri", es: "Idiomas de práctica" }[locale]}>
         <a href="/en" hrefLang="en" lang="en">English typing practice</a>
         <a href="/tr" hrefLang="tr" lang="tr">Türkçe Q klavye alıştırması</a>
         <a href="/az" hrefLang="az" lang="az">Azərbaycanca Q klaviatura məşqi</a>
+        <a href="/es" hrefLang="es" lang="es">Práctica de mecanografía en español</a>
       </nav>
     </section>
   );

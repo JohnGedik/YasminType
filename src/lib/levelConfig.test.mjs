@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AZERBAIJANI_LEVELS, createDrill, LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { AZERBAIJANI_LEVELS, createDrill, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
 import { KEYBOARD_ROWS } from "./keyboard.ts";
 
 test("drills contain only unlocked keys and revisit every newly introduced key", () => {
-  for (const level of [...LEVELS, ...TURKISH_LEVELS, ...AZERBAIJANI_LEVELS]) {
+  for (const level of [...LEVELS, ...TURKISH_LEVELS, ...AZERBAIJANI_LEVELS, ...SPANISH_LEVELS]) {
     for (let iteration = 0; iteration < 50; iteration += 1) {
       const drill = createDrill(level);
       const allowed = new Set([...level.unlockedKeys, " "]);
@@ -40,7 +40,7 @@ test("drills prefer unlocked real words when available", () => {
 });
 
 test("focused drills revisit each selected unlocked key without introducing locked keys", () => {
-  for (const levels of [LEVELS, TURKISH_LEVELS, AZERBAIJANI_LEVELS]) {
+  for (const levels of [LEVELS, TURKISH_LEVELS, AZERBAIJANI_LEVELS, SPANISH_LEVELS]) {
     const level = levels[7];
     const focus = [level.unlockedKeys[0], level.unlockedKeys[3]];
     const drill = createDrill(level, () => 0.3, focus);
@@ -63,4 +63,16 @@ test("Azerbaijani Latin Q covers the alphabet on its actual keyboard positions",
   for (const key of "abcçdeəfgğhxıijkqlmnoöprsştuüvyz") assert.ok(allKeys.has(key), key);
   const drill = createDrill(AZERBAIJANI_LEVELS[4], () => 0);
   assert.ok(drill.split(" ").includes("əl"));
+});
+
+test("Spanish layout covers Spanish letters and drills use only unlocked keys", () => {
+  const displayed = new Set(KEYBOARD_ROWS.es.flat());
+  for (const level of SPANISH_LEVELS) {
+    assert.ok(level.newKeys.every((key) => displayed.has(key)));
+  }
+  assert.ok(KEYBOARD_ROWS.es[2].includes("ñ"));
+  for (const key of ["ñ", "á", "é", "í", "ó", "ú", "ü"]) {
+    assert.ok(SPANISH_LEVELS.at(-1).unlockedKeys.includes(key), key);
+  }
+  assert.equal(createDrill(SPANISH_LEVELS[3], () => 0).length >= 80, true);
 });

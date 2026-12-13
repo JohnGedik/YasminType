@@ -4,6 +4,7 @@ import type { LessonResult, RecentLesson, UserProgress } from "./types";
 export const PROGRESS_STORAGE_KEY = "yasmintype.progress.v1";
 export const TURKISH_PROGRESS_STORAGE_KEY = "yasmintype.progress.tr.v1";
 export const AZERBAIJANI_PROGRESS_STORAGE_KEY = "yasmintype.progress.az.v1";
+export const SPANISH_PROGRESS_STORAGE_KEY = "yasmintype.progress.es.v1";
 export const THEME_STORAGE_KEY = "yasmintype.theme";
 export const SOUND_STORAGE_KEY = "yasmintype.sound";
 export const RECENT_LESSON_LIMIT = 5;

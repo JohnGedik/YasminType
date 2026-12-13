@@ -69,6 +69,16 @@ const AZERBAIJANI_FINGER_ZONES: Record<string, string> = {
   ".": "right-pinky",
 };
 
+const SPANISH_FINGER_ZONES: Record<string, string> = {
+  ñ: "right-pinky",
+  "á": "left-pinky",
+  "é": "left-middle",
+  "í": "right-middle",
+  "ó": "right-ring",
+  "ú": "right-ring",
+  "ü": "right-middle",
+};
+
 interface VirtualKeyboardProps {
   unlockedKeys: readonly string[];
   nextKey: string | undefined;
@@ -112,7 +122,7 @@ export function VirtualKeyboard({
               return (
                 <div
                   className="keyboard-key"
-                  data-zone={locale === "az" ? AZERBAIJANI_FINGER_ZONES[key] ?? FINGER_ZONES[key] : locale === "tr" && (key === "i" || key === ",") ? "right-pinky" : FINGER_ZONES[key]}
+                  data-zone={locale === "az" ? AZERBAIJANI_FINGER_ZONES[key] ?? FINGER_ZONES[key] : locale === "es" ? SPANISH_FINGER_ZONES[key] ?? FINGER_ZONES[key] : locale === "tr" && (key === "i" || key === ",") ? "right-pinky" : FINGER_ZONES[key]}
                   data-state={flash}
                   data-next={isNext || undefined}
                   data-locked={!isUnlocked || undefined}

@@ -12,7 +12,7 @@ import { YasminCoachBanner } from "./YasminCoachBanner";
 import { WelcomeDialog } from "./WelcomeDialog";
 import { useKeySounds } from "./useKeySounds";
 import { useLessonTimer } from "./useLessonTimer";
-import { AZERBAIJANI_LEVELS, createDrill, formatKeys, getLevel, getLevels, LEVELS, TURKISH_LEVELS } from "@/lib/levelConfig";
+import { AZERBAIJANI_LEVELS, createDrill, formatKeys, getLevel, getLevels, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "@/lib/levelConfig";
 import { createBackup, parseBackup } from "@/lib/backup";
 import { LANGUAGE_NAMES, LOCALE_STORAGE_KEY, normalizeKey, resolveLocale, SUPPORTED_LOCALES } from "@/lib/locale";
 import { MESSAGES } from "@/lib/messages";
@@ -23,6 +23,7 @@ import {
   PROGRESS_STORAGE_KEY,
   TURKISH_PROGRESS_STORAGE_KEY,
   AZERBAIJANI_PROGRESS_STORAGE_KEY,
+  SPANISH_PROGRESS_STORAGE_KEY,
   recordLesson,
   THEME_STORAGE_KEY,
 } from "@/lib/progress";
@@ -59,6 +60,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
     en: DEFAULT_PROGRESS,
     tr: DEFAULT_PROGRESS,
     az: DEFAULT_PROGRESS,
+    es: DEFAULT_PROGRESS,
   });
   const [selectedLevel, setSelectedLevel] = useState(1);
   const [drill, setDrill] = useState(INITIAL_DRILL);
@@ -126,9 +128,10 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
       const storedEnglish = parseStoredProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY), LEVELS.length);
       const storedTurkish = parseStoredProgress(window.localStorage.getItem(TURKISH_PROGRESS_STORAGE_KEY), TURKISH_LEVELS.length);
       const storedAzerbaijani = parseStoredProgress(window.localStorage.getItem(AZERBAIJANI_PROGRESS_STORAGE_KEY), AZERBAIJANI_LEVELS.length);
+      const storedSpanish = parseStoredProgress(window.localStorage.getItem(SPANISH_PROGRESS_STORAGE_KEY), SPANISH_LEVELS.length);
       const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
       const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setProgressByLocale({ en: storedEnglish, tr: storedTurkish, az: storedAzerbaijani });
+      setProgressByLocale({ en: storedEnglish, tr: storedTurkish, az: storedAzerbaijani, es: storedSpanish });
       setLocale(selectedLocale);
       setToday(new Date());
       setDrill(createDrill(getLevel(1, selectedLocale)));
@@ -145,6 +148,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.en));
     window.localStorage.setItem(TURKISH_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.tr));
     window.localStorage.setItem(AZERBAIJANI_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.az));
+    window.localStorage.setItem(SPANISH_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.es));
   }, [hydrated, progressByLocale]);
 
   useEffect(() => {

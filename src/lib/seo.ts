@@ -6,6 +6,7 @@ export const LANGUAGE_URLS = {
   en: `${SITE_URL}/en`,
   tr: `${SITE_URL}/tr`,
   az: `${SITE_URL}/az`,
+  es: `${SITE_URL}/es`,
   "x-default": SITE_URL,
 };
 
@@ -14,7 +15,7 @@ export const SEO_COPY = {
     title: "YasminType | Free English Touch Typing Practice",
     description: "Learn touch typing with free English QWERTY lessons. Build speed and accuracy with guided drills, a virtual keyboard, and personalized mistake practice.",
     heading: "Learn touch typing, one calm lesson at a time",
-    intro: "YasminType is a free online typing tutor for English QWERTY, Turkish-Q, and Azerbaijani Latin Q keyboards. Start with F and J, then gradually learn more keys with guided practice.",
+    intro: "YasminType is a free online typing tutor for English QWERTY, Turkish-Q, Azerbaijani Latin Q, and Spanish keyboards. Start with F and J, then gradually learn more keys with guided practice.",
     featuresTitle: "Typing practice that grows with you",
     features: [
       "Progressive lessons introduce new keys and use only the keys you have learned.",
@@ -73,9 +74,30 @@ export const SEO_COPY = {
       { question: "Hesaba daxil olmalıyam?", answer: "Xeyr. Qonaq irəliləyişi bu brauzerdə saxlanılır. Hesab sinxronizasiyası qurulduqda daxil olaraq irəliləyişinizi hesabınızda da saxlaya bilərsiniz." },
     ],
   },
+  es: {
+    title: "YasminType | Práctica gratuita de mecanografía en español",
+    description: "Aprende mecanografía en español con lecciones gratuitas. Mejora velocidad y precisión con ejercicios guiados, teclado virtual y práctica de errores.",
+    heading: "Aprende mecanografía, una lección tranquila a la vez",
+    intro: "YasminType es un tutor gratuito de mecanografía en español. Practica el teclado español, comienza con F y J y aprende más teclas paso a paso.",
+    featuresTitle: "Práctica de mecanografía que crece contigo",
+    features: [
+      "Las lecciones progresivas presentan teclas nuevas y usan solo las que ya has aprendido.",
+      "Sigue tus palabras por minuto (PPM), precisión y errores mientras escribes.",
+      "Alcanza al menos el 95% de precisión y el objetivo de velocidad para desbloquear el siguiente nivel.",
+      "Repasa las teclas falladas y gana confianza con práctica enfocada.",
+      "Guarda el progreso en el navegador, exporta una copia o inicia sesión opcionalmente para sincronizar.",
+    ],
+    faqTitle: "Preguntas frecuentes",
+    faqs: [
+      { question: "¿YasminType es gratuito?", answer: "Sí. Puedes practicar mecanografía gratis sin crear una cuenta." },
+      { question: "¿Cómo se calcula la velocidad?", answer: "Los PPM son los caracteres correctos actuales divididos entre cinco y los minutos activos de práctica. Los errores corregidos siguen contando para la precisión." },
+      { question: "¿Puedo practicar con teclado español?", answer: "Sí. Elige ES y selecciona el diseño de teclado español en tu dispositivo." },
+      { question: "¿Tengo que iniciar sesión?", answer: "No. El progreso de invitado se guarda en este navegador. La sincronización opcional requiere iniciar sesión." },
+    ],
+  },
 };
 
-const OG_LOCALES: Record<AppLocale, string> = { en: "en_US", tr: "tr_TR", az: "az_AZ" };
+const OG_LOCALES: Record<AppLocale, string> = { en: "en_US", tr: "tr_TR", az: "az_AZ", es: "es_ES" };
 
 export function pageMetadata(locale: AppLocale): Metadata {
   const copy = SEO_COPY[locale];
