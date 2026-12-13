@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createBackup, parseBackup, readProgressByLocale } from "./backup.ts";
 import { DEFAULT_PROGRESS, recordLesson } from "./progress.ts";
+import { AZERBAIJANI_LEVELS, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
 
 test("backups round trip all languages and reject malformed or out-of-range data", () => {
   const progress = {
@@ -34,4 +35,21 @@ test("legacy backups and cloud rows retain English/Turkish and initialize only m
   assert.deepEqual(parseBackup(JSON.stringify({ app: "YasminType", version: 1, progress: legacy })), upgraded);
   assert.throws(() => readProgressByLocale({ ...legacy, az: {} }));
   assert.throws(() => readProgressByLocale({ ...legacy, az: undefined }));
+});
+
+test("practice-ahead attempts round trip through backups and cloud validation without unlocking lessons", () => {
+  const failed = { wpm: 12, accuracy: 80, errors: 5, passed: false };
+  const progress = Object.fromEntries([
+    ["en", LEVELS], ["tr", TURKISH_LEVELS], ["az", AZERBAIJANI_LEVELS], ["es", SPANISH_LEVELS],
+  ].map(([locale, levels]) => [locale, recordLesson(DEFAULT_PROGRESS, levels.length, failed, new Date(2026, 0, 5), levels.length)]));
+  assert.deepEqual(parseBackup(createBackup(progress)), progress);
+  assert.deepEqual(readProgressByLocale(progress), progress);
+  assert.equal(progress.en.unlockedLevel, 1);
+  assert.deepEqual(progress.en.masteredLevels, []);
+  const invalidBest = structuredClone(progress);
+  invalidBest.en.bestByLevel[LEVELS.length + 1] = { wpm: 12, accuracy: 80, attempts: 1 };
+  assert.throws(() => readProgressByLocale(invalidBest));
+  const invalidRecent = structuredClone(progress);
+  invalidRecent.es.recentLessons[0].levelId = SPANISH_LEVELS.length + 1;
+  assert.throws(() => readProgressByLocale(invalidRecent));
 });

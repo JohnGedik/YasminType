@@ -20,7 +20,7 @@ export const SEO_COPY = {
     features: [
       "Progressive lessons introduce new keys and use only the keys you have learned.",
       "Track words per minute (WPM), accuracy, and mistakes as you type.",
-      "Reach at least 95% accuracy and the lesson speed target to unlock the next level.",
+      "Reach at least 95% accuracy and the lesson speed target to master a lesson; skip levels to practice ahead.",
       "Review missed keys and build confidence with focused practice.",
       "Keep progress in your browser, export a backup, or sign in optionally to sync your account.",
     ],
@@ -41,7 +41,7 @@ export const SEO_COPY = {
     features: [
       "Seviyeler yeni tuşları adım adım tanıtır; alıştırmalarda yalnızca öğrendiğiniz tuşlar kullanılır.",
       "Yazarken dakikadaki kelime sayınızı (KDM), doğruluğunuzu ve hatalarınızı takip edin.",
-      "Yeni seviyeyi açmak için en az %95 doğruluğa ve dersin hız hedefine ulaşın.",
+      "Dersi başarmak için en az %95 doğruluğa ve hız hedefine ulaşın; ileri seviyelerde çalışmak için seviyeleri atlayın.",
       "Hatalı tuşları inceleyin ve odaklı alıştırmalarla kendinizi geliştirin.",
       "İlerlemenizi tarayıcıda saklayın, yedek indirin veya isterseniz giriş yaparak hesabınıza kaydedin.",
     ],
@@ -62,7 +62,7 @@ export const SEO_COPY = {
     features: [
       "Dərslər yeni düymələri addım-addım təqdim edir və yalnız öyrəndiyiniz düymələrdən istifadə edir.",
       "Yazarkən dəqiqədə söz sayını, dəqiqliyi və səhvləri izləyin.",
-      "Növbəti səviyyəni açmaq üçün ən azı 95% dəqiqliyə və sürət hədəfinə çatın.",
+      "Dərsi mənimsəmək üçün ən azı 95% dəqiqliyə və sürət hədəfinə çatın; irəli səviyyədə məşq üçün səviyyələri keçin.",
       "Səhv yazılmış düymələri nəzərdən keçirin və hədəfli məşqlərlə inkişaf edin.",
       "İrəliləyişinizi brauzerdə saxlayın, ehtiyat nüsxə endirin və ya hesabınıza daxil olun.",
     ],
@@ -83,7 +83,7 @@ export const SEO_COPY = {
     features: [
       "Las lecciones progresivas presentan teclas nuevas y usan solo las que ya has aprendido.",
       "Sigue tus palabras por minuto (PPM), precisión y errores mientras escribes.",
-      "Alcanza al menos el 95% de precisión y el objetivo de velocidad para desbloquear el siguiente nivel.",
+      "Alcanza al menos el 95% de precisión y el objetivo de velocidad para dominar una lección; salta niveles para practicar por adelantado.",
       "Repasa las teclas falladas y gana confianza con práctica enfocada.",
       "Guarda el progreso en el navegador, exporta una copia o inicia sesión opcionalmente para sincronizar.",
     ],

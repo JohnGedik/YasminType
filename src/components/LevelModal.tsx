@@ -4,17 +4,32 @@ import { getLevels, formatKeys } from "@/lib/levelConfig";
 import type { AppLocale, LessonResult } from "@/lib/types";
 import type { Messages } from "@/lib/messages";
 import { useEffect, useRef } from "react";
+import { JasmineFlower } from "./BrandMark";
+
+const MAP_OFFSETS = [0, 12, 24, 12] as const;
+
+function lessonMapPath(count: number): string {
+  return Array.from({ length: count }, (_, index) => {
+    const x = MAP_OFFSETS[index % MAP_OFFSETS.length];
+    const y = index * 108 + 54;
+    if (index === 0) return `M ${x} ${y}`;
+    const previousX = MAP_OFFSETS[(index - 1) % MAP_OFFSETS.length];
+    return `C ${previousX} ${y - 54}, ${x} ${y - 54}, ${x} ${y}`;
+  }).join(" ");
+}
 
 interface LevelModalProps {
   mode: "levels" | "result";
   selectedLevel: number;
   unlockedLevel: number;
   masteredLevels: readonly number[];
+  practicedLevels: readonly number[];
   result?: LessonResult;
   onSelect: (levelId: number) => void;
   onClose: () => void;
   onRetry: () => void;
   onAdvance: () => void;
+  onSkip: () => void;
   isLastLevel: boolean;
   locale: AppLocale;
   messages: Messages;
@@ -28,11 +43,13 @@ export function LevelModal({
   selectedLevel,
   unlockedLevel,
   masteredLevels,
+  practicedLevels,
   result,
   onSelect,
   onClose,
   onRetry,
   onAdvance,
+  onSkip,
   isLastLevel,
   locale,
   messages: t,
@@ -41,11 +58,14 @@ export function LevelModal({
   onFocusPractice,
 }: LevelModalProps) {
   const levels = getLevels(locale);
+  const celebrationStars = result?.passed ? result.errors === 0 ? 3 : 2 : 1;
   const weakKeys = Object.entries(mistakeCounts)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], locale))
     .slice(0, 3);
   const dialogRef = useRef<HTMLDivElement>(null);
   const retryRef = useRef<HTMLButtonElement>(null);
+  const advanceRef = useRef<HTMLButtonElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -56,12 +76,15 @@ export function LevelModal({
   }, [mode, onClose]);
 
   useEffect(() => {
-    if (mode === "result" && result && !result.passed) {
+    if (mode === "result" && result?.passed && !focusedPractice && !isLastLevel) {
+      advanceRef.current?.focus({ preventScroll: true });
+    } else if (mode === "result" && result && !result.passed) {
       retryRef.current?.focus();
     } else {
       dialogRef.current?.focus();
+      if (mode === "levels") selectedRef.current?.scrollIntoView({ block: "nearest" });
     }
-  }, [mode, result]);
+  }, [focusedPractice, isLastLevel, mode, result, selectedLevel]);
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={mode === "levels" ? onClose : undefined}>
@@ -97,32 +120,72 @@ export function LevelModal({
               </div>
               <button className="icon-button" type="button" onClick={onClose} aria-label={t.closeLevels}>×</button>
             </div>
-            <div className="level-list">
-              {levels.map((level) => {
-                const locked = level.id > unlockedLevel;
+            <p className="skip-level-note">{t.skipNote}</p>
+            <div className="lesson-map-wrap">
+              <svg className="lesson-map-trail" viewBox={`0 0 100 ${levels.length * 108}`} preserveAspectRatio="none" aria-hidden="true">
+                <path d={lessonMapPath(levels.length)} />
+                <path className="map-trail-unlocked" d={lessonMapPath(unlockedLevel)} />
+              </svg>
+              <ol className="lesson-map" aria-label={t.learningPath}>
+              {levels.map((level, index) => {
+                const ahead = level.id > unlockedLevel;
                 const complete = masteredLevels.includes(level.id);
+                const practiced = practicedLevels.includes(level.id);
                 return (
+                  <li key={level.id} style={{ marginLeft: `${MAP_OFFSETS[index % MAP_OFFSETS.length]}%` }}>
                   <button
-                    className="level-option"
+                    className="level-option map-stop"
                     type="button"
                     data-selected={level.id === selectedLevel}
-                    disabled={locked}
-                    key={level.id}
+                    data-mastered={complete || undefined}
+                    data-next={level.id === unlockedLevel && !complete || undefined}
+                    aria-current={level.id === selectedLevel ? "step" : undefined}
+                    data-ahead={ahead || undefined}
+                    ref={level.id === selectedLevel ? selectedRef : undefined}
                     onClick={() => onSelect(level.id)}
                   >
-                    <span className="level-option-index">{complete ? "✓" : level.id}</span>
-                    <span>
-                      <strong>{level.name}</strong>
-                      <small>{locked ? t.unlockLevel(level.id - 1) : t.addKeys(formatKeys(level.newKeys, locale), level.targetWpm)}</small>
+                    <span className="level-option-index map-node" aria-hidden="true">
+                      {complete ? <JasmineFlower className="map-flower" /> : level.id}
                     </span>
-                    <span className="level-option-state">{locked ? t.locked : complete ? t.mastered : t.available}</span>
+                    <span>
+                      <span className="map-level-label">{t.level(level.id)}</span>
+                      <strong>{level.name}</strong>
+                      <small>{t.addKeys(formatKeys(level.newKeys, locale), level.targetWpm)}</small>
+                    </span>
+                    <span className="level-option-state" data-state={complete ? "mastered" : practiced ? "practiced" : "available"}>{complete ? t.mastered : practiced ? t.practiced : ahead ? t.practiceAhead : t.available}</span>
                   </button>
+                  </li>
                 );
               })}
+              </ol>
             </div>
           </>
         ) : result ? (
           <>
+            {!focusedPractice && (
+              <div className="milestone-reward">
+                {result.passed && <div className="milestone-confetti" aria-hidden="true">
+                  {Array.from({ length: 24 }, (_, index) => <i key={index} style={{ left: `${(index * 17) % 100}%`, animationDelay: `${(index % 6) * 0.07}s` }} />)}
+                </div>}
+                <div className="milestone-stars" role="img" aria-label={t.collectedStars(celebrationStars)} title={t.visualRewards}>
+                  {[1, 2, 3].map((star) => <span key={star} data-earned={star <= celebrationStars || undefined} aria-hidden="true">★</span>)}
+                </div>
+                <span className="milestone-level">{t.level(selectedLevel)}</span>
+                {result.passed && (
+                  <div className="garden-delivery">
+                    <div className="reward-flight" aria-hidden="true">
+                      {Array.from({ length: celebrationStars }, (_, star) => <i key={star} style={{ animationDelay: `${0.6 + star * 0.15}s` }}>★</i>)}
+                    </div>
+                    <div className="reward-planter" aria-hidden="true"><JasmineFlower className="reward-flower" /><i /></div>
+                    <p>{t.gardenReward}</p>
+                    {!isLastLevel && <span className="next-level-reveal">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 11V7a4 4 0 0 1 8 0M6 11h12v10H6z" /></svg>
+                      {t.level(selectedLevel + 1)} · {t.available}
+                    </span>}
+                  </div>
+                )}
+              </div>
+            )}
             <div className={`result-emblem ${result.passed ? "passed" : ""}`}>
               {result.passed ? "✦" : "↻"}
             </div>
@@ -161,11 +224,14 @@ export function LevelModal({
             {focusedPractice && <p className="focused-note">{t.focusNote}</p>}
             <div className="result-actions">
               <button ref={retryRef} className={result.passed ? "secondary-button" : "primary-button"} type="button" onClick={onRetry}>{t.practiceAgain}</button>
+              {!result.passed && !isLastLevel && !focusedPractice && (
+                <button className="secondary-button" type="button" onClick={onSkip} title={t.skipNote}>{t.skipLevel}</button>
+              )}
               {weakKeys.length > 0 && (
                 <button className="secondary-button" type="button" onClick={() => onFocusPractice(weakKeys.map(([key]) => key))}>{t.focusPractice}</button>
               )}
               {result.passed && !focusedPractice && !isLastLevel && (
-                <button className="primary-button" type="button" onClick={onAdvance}>{t.continueTo(selectedLevel + 1)}</button>
+                <button ref={advanceRef} className="primary-button" type="button" onClick={onAdvance}>{t.continueTo(selectedLevel + 1)}</button>
               )}
               {isLastLevel && result.passed && !focusedPractice && (
                 <button className="primary-button" type="button" onClick={onRetry}>{t.newBest}</button>

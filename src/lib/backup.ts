@@ -38,12 +38,12 @@ export function isValidProgress(value: unknown, levelCount: number): value is Us
     value.recentLessons.length > 5) return false;
 
   if (!Object.entries(value.bestByLevel).every(([key, best]) =>
-    /^[1-9]\d*$/.test(key) && integer(Number(key), 1, unlocked) && isRecord(best) &&
+    /^[1-9]\d*$/.test(key) && integer(Number(key), 1, levelCount) && isRecord(best) &&
     integer(best.wpm, 0) && accuracy(best.accuracy) && integer(best.attempts, 1),
   )) return false;
 
   return value.recentLessons.every((lesson: unknown) =>
-    isRecord(lesson) && integer(lesson.levelId, 1, unlocked) &&
+    isRecord(lesson) && integer(lesson.levelId, 1, levelCount) &&
     integer(lesson.wpm, 0) && accuracy(lesson.accuracy) &&
     integer(lesson.errors, 0) && typeof lesson.passed === "boolean" && dateKey(lesson.date),
   );

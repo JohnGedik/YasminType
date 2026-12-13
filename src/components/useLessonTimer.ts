@@ -10,10 +10,11 @@ export function useLessonTimer() {
   const pausedAt = useRef<number | null>(null);
   const pausedMilliseconds = useRef(0);
   const runningRef = useRef(false);
+  const restoredSeconds = useRef(0);
 
   const getElapsedSeconds = useCallback((now: number) => {
-    if (startedAt.current === null) return 0;
-    return Math.max(0, ((pausedAt.current ?? now) - startedAt.current - pausedMilliseconds.current) / 1000);
+    if (startedAt.current === null) return restoredSeconds.current;
+    return restoredSeconds.current + Math.max(0, ((pausedAt.current ?? now) - startedAt.current - pausedMilliseconds.current) / 1000);
   }, []);
 
   const start = useCallback((now: number) => {
@@ -36,10 +37,17 @@ export function useLessonTimer() {
     pausedAt.current = null;
     pausedMilliseconds.current = 0;
     runningRef.current = false;
+    restoredSeconds.current = 0;
     setElapsedSeconds(0);
     setRunning(false);
     setPaused(false);
   }, []);
+
+  const restore = useCallback((seconds: number) => {
+    reset();
+    restoredSeconds.current = seconds;
+    setElapsedSeconds(seconds);
+  }, [reset]);
 
   useEffect(() => {
     const handleVisibility = () => {
@@ -66,5 +74,5 @@ export function useLessonTimer() {
     return () => window.clearInterval(timer);
   }, [getElapsedSeconds, paused, running]);
 
-  return { elapsedSeconds, running, paused, start, stop, reset };
+  return { elapsedSeconds, running, paused, start, stop, reset, restore, getElapsedSeconds };
 }

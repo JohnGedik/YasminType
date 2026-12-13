@@ -8,6 +8,13 @@ import { LevelModal } from "./LevelModal";
 import { StatsHeader } from "./StatsHeader";
 import { TypingArea } from "./TypingArea";
 import { VirtualKeyboard } from "./VirtualKeyboard";
+import { GameFeedbackBar } from "./GameFeedbackBar";
+import { ProgressGarden } from "./ProgressGarden";
+import { GardenBackdrop } from "./GardenBackdrop";
+import { FlowerProgress } from "./FlowerProgress";
+import { useDailyPractice } from "./useDailyPractice";
+import { checkpointKey, DAILY_GOAL_SECONDS, FOCUS_MODE_KEY, readCheckpoint, type PracticeCheckpoint } from "@/lib/practiceSession";
+import { recordGameStroke, type GameFeedback } from "@/lib/gameFeedback";
 import { YasminCoachBanner } from "./YasminCoachBanner";
 import { WelcomeDialog } from "./WelcomeDialog";
 import { useKeySounds } from "./useKeySounds";
@@ -71,6 +78,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
   const [focusKeys, setFocusKeys] = useState<string[]>([]);
   const [drillId, setDrillId] = useState(0);
   const [lastStroke, setLastStroke] = useState<KeystrokeEvent | null>(null);
+  const [gameFeedback, setGameFeedback] = useState<GameFeedback>({ combo: 0, bestCombo: 0, timestamps: [] });
   const [coachMessage, setCoachMessage] = useState<CoachMessage>(introMessage(1, initialLocale ?? "en"));
   const [modal, setModal] = useState<"levels" | "result" | null>(null);
   const [result, setResult] = useState<LessonResult | null>(null);
@@ -79,12 +87,21 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
   const [backupMessage, setBackupMessage] = useState<"success" | "error" | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [today, setToday] = useState<Date | null>(null);
+  const [resumeCheckpoint, setResumeCheckpoint] = useState<PracticeCheckpoint | null>(null);
+  const [checkpointEnabled, setCheckpointEnabled] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [practiceStorageError, setPracticeStorageError] = useState(false);
+  const checkpointRef = useRef<PracticeCheckpoint | null>(null);
   const completionLock = useRef(false);
   const backupInput = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const practiceRef = useRef<HTMLDivElement>(null);
-  const { elapsedSeconds, running, paused, start, stop, reset } = useLessonTimer();
-  const { enabled: soundEnabled, error: soundError, toggle: toggleSound, play: playSound } = useKeySounds();
+  const { elapsedSeconds, running, paused, start, stop, reset, restore, getElapsedSeconds } = useLessonTimer();
+  const { daily, error: dailyError, pause: pauseDaily, resume: resumeDaily } = useDailyPractice(hydrated, running && !paused && modal === null && !showWelcome);
+  const {
+    enabled: soundEnabled, error: soundError, toggle: toggleSound, play: playSound,
+    ambientEnabled, toggleAmbient, keyVolume, ambientVolume, changeKeyVolume, changeAmbientVolume,
+  } = useKeySounds(running && !paused && modal === null && !showWelcome);
 
   const t = MESSAGES[locale];
   const levels = getLevels(locale);
@@ -134,6 +151,17 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
       setProgressByLocale({ en: storedEnglish, tr: storedTurkish, az: storedAzerbaijani, es: storedSpanish });
       setLocale(selectedLocale);
       setToday(new Date());
+      try {
+        setResumeCheckpoint(readCheckpoint(window.localStorage.getItem(checkpointKey(selectedLocale)), selectedLocale, getLevels(selectedLocale).length));
+      } catch (cause) {
+        console.error("Could not restore practice settings", cause);
+        setPracticeStorageError(true);
+      }
+      try { setFocusMode(window.localStorage.getItem(FOCUS_MODE_KEY) === "on"); }
+      catch (cause) {
+        console.error("Could not restore focus mode", cause);
+        setPracticeStorageError(true);
+      }
       setDrill(createDrill(getLevel(1, selectedLocale)));
       setCoachMessage(introMessage(1, selectedLocale));
       setTheme(savedTheme === "dark" || (!savedTheme && systemDark) ? "dark" : "light");
@@ -142,6 +170,59 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
     }, 0);
     return () => window.clearTimeout(timer);
   }, [initialLocale, router]);
+
+  const saveCheckpoint = useCallback((checkpoint: PracticeCheckpoint) => {
+    try { window.localStorage.setItem(checkpointKey(locale), JSON.stringify(checkpoint)); }
+    catch (cause) {
+      console.error("Could not save the unfinished lesson", cause);
+      setPracticeStorageError(true);
+    }
+  }, [locale]);
+
+  const confirmPracticeAction = useCallback((message: string) => {
+    pauseDaily();
+    try { return window.confirm(message); }
+    finally { resumeDaily(); }
+  }, [pauseDaily, resumeDaily]);
+
+  useEffect(() => {
+    if (!hydrated || !checkpointEnabled) return;
+    const checkpoint: PracticeCheckpoint = {
+      version: 1, levelId: selectedLevel, text: drill,
+      results: result ? [] : results,
+      attempts: result ? 0 : attempts,
+      correctAttempts: result ? 0 : correctAttempts,
+      mistakeCounts: result ? {} : mistakeCounts,
+      focusKeys, elapsedSeconds: result ? 0 : elapsedSeconds,
+    };
+    checkpointRef.current = checkpoint;
+    const timer = window.setTimeout(() => saveCheckpoint(checkpoint), 0);
+    return () => window.clearTimeout(timer);
+  }, [attempts, checkpointEnabled, correctAttempts, drill, elapsedSeconds, focusKeys, hydrated, mistakeCounts, result, results, saveCheckpoint, selectedLevel]);
+
+  useEffect(() => {
+    const flush = () => {
+      const checkpoint = checkpointRef.current;
+      if (checkpoint) saveCheckpoint({ ...checkpoint, elapsedSeconds: checkpoint.attempts ? getElapsedSeconds(Date.now()) : 0 });
+    };
+    window.addEventListener("pagehide", flush);
+    return () => {
+      flush();
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [getElapsedSeconds, saveCheckpoint]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = window.setTimeout(() => {
+      try { window.localStorage.setItem(FOCUS_MODE_KEY, focusMode ? "on" : "off"); }
+      catch (cause) {
+        console.error("Could not save focus mode", cause);
+        setPracticeStorageError(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [focusMode, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -177,6 +258,8 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
   }, [lastStroke]);
 
   const startDrill = useCallback((levelId: number, drillLocale: AppLocale = locale, focus: string[] = []) => {
+    setResumeCheckpoint(null);
+    setCheckpointEnabled(true);
     const nextLevel = getLevel(levelId, drillLocale);
     setSelectedLevel(levelId);
     setDrill(createDrill(nextLevel, Math.random, focus));
@@ -188,18 +271,39 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
     setMistakeCounts({});
     reset();
     setLastStroke(null);
+    setGameFeedback({ combo: 0, bestCombo: 0, timestamps: [] });
     setResult(null);
     setModal(null);
     setCoachMessage(introMessage(levelId, drillLocale));
     completionLock.current = false;
   }, [locale, reset]);
 
+  const resumeLesson = useCallback(() => {
+    if (!resumeCheckpoint) return;
+    setSelectedLevel(resumeCheckpoint.levelId);
+    setDrill(resumeCheckpoint.text);
+    setResults(resumeCheckpoint.results);
+    setAttempts(resumeCheckpoint.attempts);
+    setCorrectAttempts(resumeCheckpoint.correctAttempts);
+    setMistakeCounts(resumeCheckpoint.mistakeCounts);
+    setFocusKeys(resumeCheckpoint.focusKeys);
+    restore(resumeCheckpoint.elapsedSeconds);
+    setDrillId(id => id + 1);
+    setGameFeedback({ combo: 0, bestCombo: 0, timestamps: [] });
+    setCoachMessage(introMessage(resumeCheckpoint.levelId, locale));
+    setResult(null);
+    setModal(null);
+    completionLock.current = false;
+    setCheckpointEnabled(true);
+    setResumeCheckpoint(null);
+  }, [locale, restore, resumeCheckpoint]);
+
   const switchLocale = useCallback((nextLocale: AppLocale) => {
     if (nextLocale === locale) return;
-    if (running && modal !== "result" && !window.confirm(t.confirmSwitch)) return;
+    if (running && modal !== "result" && !confirmPracticeAction(t.confirmSwitch)) return;
     window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
     router.push(`/${nextLocale}`);
-  }, [locale, modal, router, running, t.confirmSwitch]);
+  }, [confirmPracticeAction, locale, modal, router, running, t.confirmSwitch]);
 
   const finishLesson = useCallback(
     (nextResults: CharacterResult[], nextCorrect: number, nextAttempts: number) => {
@@ -252,6 +356,8 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
       if (!expected) return;
 
       const now = Date.now();
+      setResumeCheckpoint(null);
+      setCheckpointEnabled(true);
       if (!running) start(now);
 
       const correct = normalizeKey(key, locale) === normalizeKey(expected, locale);
@@ -266,6 +372,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
       setCorrectAttempts(nextCorrect);
       setAttempts(nextAttempts);
       setLastStroke({ key, expected, correct, timestamp: now });
+      setGameFeedback((current) => recordGameStroke(current, correct, now));
       const nextAccuracy = Math.round((nextCorrect / nextAttempts) * 100);
       if (nextAttempts >= 8 && nextAccuracy < 90) {
         setCoachMessage({
@@ -285,14 +392,20 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
   const handleBackspace = useCallback(() => {
     if (!results.length || modal || paused) return;
     setResults((current) => current.slice(0, -1));
+    setGameFeedback((current) => ({ ...current, combo: 0, timestamps: [] }));
   }, [modal, paused, results.length]);
 
   const resetProgress = useCallback(() => {
-    if (!window.confirm(t.confirmReset)) return;
+    if (!confirmPracticeAction(t.confirmReset)) return;
     const fresh: UserProgress = { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] };
     setProgressByLocale((current) => ({ ...current, [locale]: fresh }));
     startDrill(1);
-  }, [locale, startDrill, t.confirmReset]);
+  }, [confirmPracticeAction, locale, startDrill, t.confirmReset]);
+
+  const skipLevel = useCallback(() => {
+    if (running && !confirmPracticeAction(t.confirmSkip)) return;
+    startDrill(Math.min(levels.length, selectedLevel + 1));
+  }, [confirmPracticeAction, levels.length, running, selectedLevel, startDrill, t.confirmSkip]);
 
   const exportProgress = useCallback(() => {
     const url = URL.createObjectURL(new Blob([createBackup(progressByLocale)], { type: "application/json" }));
@@ -308,14 +421,14 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
     try {
       if (file.size > 1_000_000) throw new Error("Backup exceeds size limit");
       const imported = parseBackup(await file.text());
-      if (!window.confirm(t.confirmImport)) return;
+      if (!confirmPracticeAction(t.confirmImport)) return;
       setProgressByLocale(imported);
       startDrill(1);
       setBackupMessage("success");
     } catch {
       setBackupMessage("error");
     }
-  }, [startDrill, t.confirmImport]);
+  }, [confirmPracticeAction, startDrill, t.confirmImport]);
 
   const replaceProgress = useCallback((next: Record<AppLocale, UserProgress>) => {
     setProgressByLocale(next);
@@ -327,9 +440,12 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
     () => Math.round((progress.masteredLevels.length / levels.length) * 100),
     [levels.length, progress.masteredLevels.length],
   );
+  const dailySeconds = Math.floor(daily.seconds);
+  const dailyTime = `${Math.floor(dailySeconds / 60)}:${String(dailySeconds % 60).padStart(2, "0")}`;
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-focus-mode={focusMode || undefined}>
+      <GardenBackdrop mastered={progress.masteredLevels.length} practicing={running && !paused} />
       <header ref={headerRef} className="app-header">
         <div className="header-inner">
           <BrandMark />
@@ -382,7 +498,8 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
 
       <div className="page-content">
         {soundError && <p className="sound-error" role="alert">{t.soundError}</p>}
-        <YasminCoachBanner message={coachMessage} messages={t} />
+        {(practiceStorageError || dailyError) && <p className="sound-error" role="alert">{t.practiceStorageError}</p>}
+        <YasminCoachBanner message={coachMessage} messages={t} combo={gameFeedback.combo} />
         <StatsHeader
           levelId={selectedLevel}
           targetWpm={level.targetWpm}
@@ -395,15 +512,36 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
         />
 
         <div ref={practiceRef} className="practice-workspace" data-practicing={running || undefined}>
+        <div className="practice-heading">
+        <section className="practice-tools" aria-label={t.practiceTools}>
+          <div className="daily-goal">
+            <div role="progressbar" aria-label={t.dailyGoal} aria-describedby="daily-goal-note" aria-valuemin={0} aria-valuemax={DAILY_GOAL_SECONDS} aria-valuenow={dailySeconds} aria-valuetext={t.dailyProgress(dailyTime)}>
+              <FlowerProgress percent={Math.floor(daily.seconds / DAILY_GOAL_SECONDS * 100)} />
+            </div>
+            <span id="daily-goal-note" className="sr-only">{t.dailyNote}</span>
+            <div><strong>{t.dailyGoal}</strong><p>{dailyTime} / 5:00</p>
+              {daily.seconds >= DAILY_GOAL_SECONDS ? <span role="status">{t.dailyComplete}</span> : <small>{t.dailyNote}</small>}
+            </div>
+          </div>
+          <div className="practice-tools-actions">
+            {resumeCheckpoint && <button className="secondary-button" type="button" disabled={!hydrated} onClick={resumeLesson} title={t.resumeNote}>{t.resumeLesson(resumeCheckpoint.levelId)}</button>}
+            <button className="secondary-button" type="button" disabled={!hydrated} aria-pressed={focusMode} onClick={() => setFocusMode(current => !current)} title={t.focusModeNote}>{t.focusMode}</button>
+          </div>
+        </section>
         <div className="lesson-heading">
           <div>
             <span className="eyebrow">{t.level(selectedLevel)} · {focusKeys.length ? t.focusLabel : formatKeys(level.newKeys, locale)}</span>
             <h1>{level.name}</h1>
           </div>
+          <div className="lesson-actions">
           <button className="text-button" type="button" onClick={() => startDrill(selectedLevel, locale, focusKeys)}>
             {t.newDrill}
             <span aria-hidden="true">↻</span>
           </button>
+          <button className="skip-level-button" type="button" disabled={!hydrated || selectedLevel === levels.length} onClick={skipLevel} title={t.skipNote}>{t.skipLevel}<span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <GameFeedbackBar feedback={gameFeedback} active={running && !paused && modal === null} messages={t} />
         </div>
 
         <TypingArea
@@ -422,6 +560,8 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
           unlockedKeys={level.unlockedKeys}
           nextKey={nextKey}
           lastStroke={lastStroke}
+          strokeId={attempts}
+          combo={gameFeedback.combo}
           locale={locale}
           messages={t}
         />
@@ -445,6 +585,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
           </div>
           <button className="mobile-reset" type="button" onClick={resetProgress}>{t.resetProgress}</button>
         </section>
+        <ProgressGarden masteredLevels={progress.masteredLevels} unlockedLevel={progress.unlockedLevel} total={levels.length} messages={t} />
         <section className="recent-lessons" aria-labelledby="recent-lessons-heading">
           <div className="recent-heading">
             <div>
@@ -467,6 +608,15 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
               ))}
             </ol>
           )}
+        </section>
+        <section className="soundscape-panel" aria-labelledby="soundscape-heading">
+          <div><h2 id="soundscape-heading">{t.soundscape}</h2><p>{t.soundscapeNote}</p></div>
+          <div className="soundscape-controls">
+            <button type="button" className="secondary-button" aria-pressed={soundEnabled} disabled={!hydrated} onClick={toggleSound}>{soundEnabled ? t.soundOff : t.soundOn}</button>
+            <label><input type="checkbox" checked={ambientEnabled} disabled={!hydrated} onChange={toggleAmbient} />{t.ambientSound}</label>
+            <label>{t.keyVolume}<input type="range" min="0" max="100" value={Math.round(keyVolume * 100)} disabled={!hydrated} onChange={(event) => changeKeyVolume(Number(event.currentTarget.value) / 100)} /><output>{Math.round(keyVolume * 100)}%</output></label>
+            <label>{t.ambientVolume}<input type="range" min="0" max="100" value={Math.round(ambientVolume * 100)} disabled={!hydrated} onChange={(event) => changeAmbientVolume(Number(event.currentTarget.value) / 100)} /><output>{Math.round(ambientVolume * 100)}%</output></label>
+          </div>
         </section>
         <section className="backup-section" aria-labelledby="backup-heading">
           <div>
@@ -500,6 +650,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
           selectedLevel={selectedLevel}
           unlockedLevel={progress.unlockedLevel}
           masteredLevels={progress.masteredLevels}
+          practicedLevels={Object.keys(progress.bestByLevel).map(Number)}
           locale={locale}
           messages={t}
           mistakeCounts={mistakeCounts}
@@ -510,6 +661,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
           onClose={() => setModal(null)}
           onRetry={() => startDrill(selectedLevel, locale, focusKeys)}
           onAdvance={() => startDrill(Math.min(levels.length, selectedLevel + 1))}
+          onSkip={skipLevel}
           isLastLevel={selectedLevel === levels.length}
         />
       )}

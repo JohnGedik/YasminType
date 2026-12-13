@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { activeStreak, DEFAULT_PROGRESS, parseStoredProgress, recordLesson } from "./progress.ts";
-import { LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { AZERBAIJANI_LEVELS, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
 
 const passed = { wpm: 30, accuracy: 98, errors: 2, elapsedSeconds: 30, passed: true };
 
@@ -53,4 +53,25 @@ test("Turkish progress can unlock and restore all Turkish levels", () => {
   const restored = parseStoredProgress(JSON.stringify(next), levelCount);
   assert.equal(restored.unlockedLevel, levelCount);
   assert.equal(restored.recentLessons[0].levelId, levelCount - 1);
+});
+
+test("passing a level ahead earns only that lesson's mastery, including after reload", () => {
+  for (const levels of [LEVELS, TURKISH_LEVELS, AZERBAIJANI_LEVELS, SPANISH_LEVELS]) {
+    for (const id of [5, levels.length]) {
+      const next = recordLesson(DEFAULT_PROGRESS, id, passed, new Date(2026, 11, 12), levels.length);
+      assert.deepEqual(next.masteredLevels, [id]);
+      assert.equal(next.unlockedLevel, Math.min(levels.length, id + 1));
+      assert.deepEqual(parseStoredProgress(JSON.stringify(next), levels.length).masteredLevels, [id]);
+    }
+  }
+});
+
+test("a failed practice-ahead lesson records the attempt without earning mastery", () => {
+  const next = recordLesson(DEFAULT_PROGRESS, 5, { ...passed, passed: false, accuracy: 80 }, new Date(2026, 11, 12));
+  assert.equal(next.unlockedLevel, 1);
+  assert.deepEqual(next.masteredLevels, []);
+  const restored = parseStoredProgress(JSON.stringify(next));
+  assert.deepEqual(restored.masteredLevels, []);
+  assert.equal(restored.recentLessons[0].levelId, 5);
+  assert.equal(restored.bestByLevel[5].attempts, 1);
 });

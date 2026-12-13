@@ -83,6 +83,8 @@ interface VirtualKeyboardProps {
   unlockedKeys: readonly string[];
   nextKey: string | undefined;
   lastStroke: KeystrokeEvent | null;
+  strokeId: number;
+  combo: number;
   locale: AppLocale;
   messages: Messages;
 }
@@ -91,6 +93,8 @@ export function VirtualKeyboard({
   unlockedKeys,
   nextKey,
   lastStroke,
+  strokeId,
+  combo,
   locale,
   messages: t,
 }: VirtualKeyboardProps) {
@@ -105,7 +109,7 @@ export function VirtualKeyboard({
           <i className="legend-dot legend-unlocked" /> {t.unlocked}
         </span>
       </div>
-      <div className="keyboard">
+      <div className="keyboard" data-combo={combo >= 10 || undefined}>
         {KEYBOARD_ROWS[locale].map((row, rowIndex) => (
           <div className={`keyboard-row keyboard-row-${rowIndex}`} key={row.join("")}>
             {row.map((key) => {
@@ -129,7 +133,8 @@ export function VirtualKeyboard({
                   key={key}
                   aria-label={`${key}${key === "f" || key === "j" ? `, ${t.homeKey}` : ""}`}
                 >
-                  <span>{key.toLocaleUpperCase(locale)}</span>
+                  <span key={flash ? `label-${strokeId}` : "rest"} className={flash ? `key-label hit-${flash}` : "key-label"}>{key.toLocaleUpperCase(locale)}</span>
+                  {flash && <span key={`effect-${strokeId}`} className="key-effects" data-hit={flash} aria-hidden="true"><i className="key-ripple" /><i className="key-spark" /><i className="key-spark" /><i className="key-spark" /><i className="key-spark" /></span>}
                   {(key === "f" || key === "j") && <i className="home-bump" />}
                 </div>
               );
@@ -149,6 +154,7 @@ export function VirtualKeyboard({
             }
           >
             {t.space}
+            {lastStroke?.key === " " && <span key={strokeId} className="key-effects" data-hit={lastStroke.correct ? "correct" : "incorrect"} aria-hidden="true"><i className="key-ripple" /><i className="key-spark" /><i className="key-spark" /><i className="key-spark" /><i className="key-spark" /></span>}
           </div>
         </div>
       </div>

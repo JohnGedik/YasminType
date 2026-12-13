@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { CharacterResult } from "@/lib/types";
 import type { Messages } from "@/lib/messages";
+import { FlowerProgress } from "./FlowerProgress";
 
 interface TypingAreaProps {
   text: string;
@@ -51,7 +52,10 @@ export function TypingArea({
     >
       <div className="typing-card-topline">
         <span role="status">{paused ? t.paused : active ? t.inProgress : t.ready}</span>
-        <span>{t.percentComplete(Math.round((results.length / text.length) * 100))}</span>
+        <div className="lesson-progress-display">
+          <FlowerProgress percent={Math.round((results.length / text.length) * 100)} />
+          <span>{t.percentComplete(Math.round((results.length / text.length) * 100))}</span>
+        </div>
       </div>
 
       <div className="typing-progress" aria-hidden="true">

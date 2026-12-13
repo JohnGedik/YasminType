@@ -13,5 +13,20 @@ export function createTypewriterSamples(sampleRate: number, correct: boolean): F
     );
     samples[index] = (noise * (strike * 0.6 + release * 0.28) + resonance) * (correct ? 0.1 : 0.07);
   }
+
+  return samples;
+}
+
+export function createAmbientSamples(sampleRate: number): Float32Array {
+  const samples = new Float32Array(Math.ceil(sampleRate * 4));
+  for (let index = 0; index < samples.length; index++) {
+    const time = index / sampleRate;
+    const envelope = Math.sin(Math.PI * index / (samples.length - 1)) ** 2;
+    samples[index] = envelope * 0.035 * (
+      Math.sin(2 * Math.PI * 130.75 * time) +
+      Math.sin(2 * Math.PI * 164.75 * time) * 0.6 +
+      Math.sin(2 * Math.PI * 196 * time) * 0.4
+    );
+  }
   return samples;
 }

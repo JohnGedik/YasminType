@@ -54,13 +54,10 @@ export function parseStoredProgress(value: string | null, levelCount = LEVELS.le
       version: 1,
       unlockedLevel,
       masteredLevels: Array.isArray(parsed.masteredLevels)
-        ? Array.from(new Set([
-            ...Array.from({ length: unlockedLevel - 1 }, (_, index) => index + 1),
-            ...parsed.masteredLevels.filter(
-              (id: unknown): id is number =>
-                typeof id === "number" && Number.isInteger(id) && id >= 1 && id <= unlockedLevel,
-            ),
-          ])).sort((a, b) => a - b)
+        ? Array.from(new Set(parsed.masteredLevels.filter(
+            (id: unknown): id is number =>
+              typeof id === "number" && Number.isInteger(id) && id >= 1 && id <= unlockedLevel,
+          ))).sort((a, b) => a - b)
         : Array.from({ length: unlockedLevel - 1 }, (_, index) => index + 1),
       recentLessons: Array.isArray(parsed.recentLessons)
         ? parsed.recentLessons.filter((item: unknown) => isRecentLesson(item, levelCount)).slice(0, RECENT_LESSON_LIMIT)
