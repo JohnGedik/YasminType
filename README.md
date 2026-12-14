@@ -59,7 +59,9 @@ Drills use only the selected lesson's keys and spaces, revisiting each newly int
 
 The progress display includes mastered levels, the last five completed lessons, and the current local-calendar-day streak. Earlier saved progress and scores are retained; older scores are not recalculated, and the final level must be passed again to mark it mastered because older data did not record that distinction. Sound is off by default; use the speaker button to enable optional synthesized typewriter sounds. The browser remembers the setting. Audio plays asynchronously, but output latency depends on the device and browser.
 
-The practice workspace fits the available viewport below the header. During an active lesson it stays pinned, and overflowing lesson text scrolls internally to keep the current character visible. Short screens use a compact virtual keyboard; progress and account controls remain below the workspace.
+The practice workspace fits the available viewport below the header. During an active lesson it stays pinned, except on exceptionally short screens where the page scrolls instead. Overflowing lesson text scrolls internally to keep the current character visible. Short screens use a compact virtual keyboard; progress and account controls remain below the workspace.
+
+The optional finger guide places hands over the virtual keyboard, shows the recommended finger for the next key, and simulates a tap for typed keys on the displayed layout. It uses the selected keyboard layout; it does not detect which finger you actually use. The space bar is shown with the right thumb.
 
 ### Playful practice
 
