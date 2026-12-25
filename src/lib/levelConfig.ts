@@ -38,6 +38,26 @@ const LEVEL_TITLES = [
   "Confident punctuation",
 ] as const;
 
+const INDONESIAN_LEVEL_TITLES = [
+  "Temukan posisi awal", "Perluas baris dasar", "Tenang dan seimbang", "Lengkapi baris dasar",
+  "Jangkau ke tengah", "Irama baris atas", "Huruf sehari-hari", "Lebarkan tangan",
+  "Jangkau tepi", "Jelajahi papan ketik", "Alur baris bawah", "Jari yang seimbang",
+  "Kuasai sudut", "Alfabet lengkap", "Mengenal angka", "Tanda baca",
+] as const;
+const MALAY_LEVEL_TITLES = [
+  "Cari kedudukan asas", "Luaskan baris asas", "Tenang dan seimbang", "Lengkapkan baris asas",
+  "Capai ke tengah", "Rentak baris atas", "Huruf harian", "Lebarkan tangan",
+  "Capai ke tepi", "Terokai papan kekunci", "Aliran baris bawah", "Jari yang seimbang",
+  "Kuasai sudut", "Abjad lengkap", "Kenali nombor", "Tanda baca",
+] as const;
+const FILIPINO_KEY_GROUPS = [...KEY_GROUPS.slice(0, 14), ["ñ"], ...KEY_GROUPS.slice(14)] as const;
+const FILIPINO_LEVEL_TITLES = [
+  "Hanapin ang panimulang puwesto", "Palawakin ang gitnang hanay", "Kalmado at balanse", "Kumpletuhin ang gitnang hanay",
+  "Abutin ang gitna", "Ritmo ng itaas na hanay", "Pang-araw-araw na titik", "Buksan ang mga kamay",
+  "Abutin ang mga gilid", "Tuklasin ang keyboard", "Daloy ng ibabang hanay", "Balanseng mga daliri",
+  "Abutin ang mga sulok", "Kumpletong alpabeto", "Ang titik ñ", "Kilalanin ang mga numero", "Mga bantas",
+] as const;
+
 const TURKISH_KEY_GROUPS = [
   ["f", "j"], ["d", "k"], ["s", "l"], ["a", "ş"], ["i", ","],
   ["g", "h"], ["r", "u"], ["e", "ı"], ["w", "o"], ["q", "p"],
@@ -220,6 +240,30 @@ const SPANISH_WORDS = [
   "tierra", "todo", "tranquilo", "verde", "vida", "viento", "voz",
 ];
 
+const INDONESIAN_WORDS = [
+  "ada", "air", "anak", "akan", "alam", "awan", "baca", "bahasa", "baik", "baru", "belajar",
+  "bunga", "cahaya", "cinta", "dan", "dari", "daun", "desa", "dua", "dunia", "hari", "hati",
+  "hidup", "indah", "jalan", "jari", "jauh", "kabar", "kami", "kamu", "kata", "keluarga",
+  "kita", "kecil", "langit", "laut", "lima", "makan", "mata", "matahari", "nama", "pagi",
+  "pelan", "pohon", "rumah", "satu", "senang", "sekolah", "sore", "suka", "taman", "tangan",
+  "tenang", "terang", "tumbuh", "warna", "waktu", "yang",
+];
+const MALAY_WORDS = [
+  "ada", "air", "anak", "akan", "alam", "awan", "bahasa", "baik", "baru", "belajar",
+  "bunga", "cahaya", "dan", "dari", "daun", "desa", "dua", "dunia", "hari", "hati",
+  "hidup", "indah", "jalan", "jari", "jauh", "kami", "kamu", "kata", "keluarga",
+  "kita", "kecil", "langit", "laut", "lima", "makan", "mata", "matahari", "nama", "pagi",
+  "perlahan", "pokok", "rumah", "satu", "sekolah", "senang", "suka", "taman", "tangan",
+  "tenang", "terang", "tumbuh", "warna", "waktu", "yang",
+];
+const FILIPINO_WORDS = [
+  "ako", "aking", "anak", "araw", "bahay", "bago", "basa", "bayan", "bulaklak", "bukas",
+  "dahan", "daan", "daliri", "gabi", "ganda", "guro", "halaman", "hangin", "ikaw",
+  "isa", "kaibigan", "kamay", "kanta", "kulay", "langit", "laro", "liwanag", "lupa",
+  "mahal", "maganda", "mata", "munting", "ngayon", "niño", "pamilya", "panahon", "pangarap",
+  "papel", "piña", "puno", "salamat", "salita", "saya", "silid", "sulat", "tahanan", "tubig", "umaga",
+];
+
 const SENTENCES: Record<AppLocale, readonly string[]> = {
   en: [
     "a fresh field", "find a safe place", "a little green leaf", "the sun is warm",
@@ -245,6 +289,18 @@ const SENTENCES: Record<AppLocale, readonly string[]> = {
     "la mañana es tranquila.", "el jardín crece cada día.",
     "la música alegra.", "escribe despacio y con cuidado.",
   ],
+  id: [
+    "hari yang indah", "belajar dengan tenang", "bunga di taman",
+    "langkah kecil setiap hari.", "latihan membantu kita tumbuh.", "tarik napas dan mulai lagi.",
+  ],
+  ms: [
+    "hari yang indah", "belajar dengan tenang", "bunga di taman",
+    "langkah kecil setiap hari.", "latihan membantu kita maju.", "tarik nafas dan mula lagi.",
+  ],
+  fil: [
+    "magandang araw", "dahan dahan lang", "bulaklak sa hardin",
+    "magsanay araw araw.", "maliliit na hakbang ay mahalaga.", "huminga at magsimula muli.",
+  ],
 };
 
 function makeLevels(
@@ -264,6 +320,12 @@ function makeLevels(
         ? `${id}. seviyede ${formatKeys(newKeys, locale)} tuşları eklenir.`
         : locale === "es"
         ? `El nivel ${id} añade ${formatKeys(newKeys, locale)}.`
+        : locale === "id"
+        ? `Level ${id} menambahkan ${formatKeys(newKeys, locale)}.`
+        : locale === "ms"
+        ? `Tahap ${id} menambah ${formatKeys(newKeys, locale)}.`
+        : locale === "fil"
+        ? `Idinadagdag ng antas ${id} ang ${formatKeys(newKeys, locale)}.`
         : `Level ${id} adds ${formatKeys(newKeys, locale)}.`,
       newKeys,
       unlockedKeys: groups.slice(0, id).flat(),
@@ -277,9 +339,12 @@ export const LEVELS = makeLevels("en", KEY_GROUPS, LEVEL_TITLES);
 export const TURKISH_LEVELS = makeLevels("tr", TURKISH_KEY_GROUPS, TURKISH_LEVEL_TITLES);
 export const AZERBAIJANI_LEVELS = makeLevels("az", AZERBAIJANI_KEY_GROUPS, AZERBAIJANI_LEVEL_TITLES);
 export const SPANISH_LEVELS = makeLevels("es", SPANISH_KEY_GROUPS, SPANISH_LEVEL_TITLES);
+export const INDONESIAN_LEVELS = makeLevels("id", KEY_GROUPS, INDONESIAN_LEVEL_TITLES);
+export const MALAY_LEVELS = makeLevels("ms", KEY_GROUPS, MALAY_LEVEL_TITLES);
+export const FILIPINO_LEVELS = makeLevels("fil", FILIPINO_KEY_GROUPS, FILIPINO_LEVEL_TITLES);
 
 export function getLevels(locale: AppLocale): readonly LevelDefinition[] {
-  return { en: LEVELS, tr: TURKISH_LEVELS, az: AZERBAIJANI_LEVELS, es: SPANISH_LEVELS }[locale];
+  return { en: LEVELS, tr: TURKISH_LEVELS, az: AZERBAIJANI_LEVELS, es: SPANISH_LEVELS, id: INDONESIAN_LEVELS, ms: MALAY_LEVELS, fil: FILIPINO_LEVELS }[locale];
 }
 
 export function getLevel(levelId: number, locale: AppLocale = "en"): LevelDefinition {
@@ -290,7 +355,7 @@ export function getLevel(levelId: number, locale: AppLocale = "en"): LevelDefini
 export function formatKeys(keys: readonly string[], locale: AppLocale = "en"): string {
   const display = keys.map((key) => key.toLocaleUpperCase(locale));
   if (display.length === 1) return display[0];
-  const conjunction = { en: "and", tr: "ve", az: "və", es: "y" }[locale];
+  const conjunction = { en: "and", tr: "ve", az: "və", es: "y", id: "dan", ms: "dan", fil: "at" }[locale];
   return `${display.slice(0, -1).join(", ")} ${conjunction} ${display.at(-1)}`;
 }
 
@@ -311,7 +376,7 @@ export function createDrill(
   focusKeys: readonly string[] = [],
 ): string {
   const allowed = new Set(level.unlockedKeys);
-  const vocabulary = { en: PRACTICE_WORDS, tr: TURKISH_WORDS, az: AZERBAIJANI_WORDS, es: SPANISH_WORDS }[level.locale];
+  const vocabulary = { en: PRACTICE_WORDS, tr: TURKISH_WORDS, az: AZERBAIJANI_WORDS, es: SPANISH_WORDS, id: INDONESIAN_WORDS, ms: MALAY_WORDS, fil: FILIPINO_WORDS }[level.locale];
   const words = vocabulary.filter((word) => [...word].every((char) => allowed.has(char)));
   const sentences = SENTENCES[level.locale].filter((sentence) =>
     [...sentence].every((char) => char === " " || allowed.has(char)),

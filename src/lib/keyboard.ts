@@ -22,6 +22,7 @@ const FINGER_ZONE_OVERRIDES: Partial<Record<AppLocale, Record<string, FingerZone
   az: { ü: "left-ring", ı: "right-pinky", ə: "right-pinky", ö: "right-pinky", ç: "right-middle", ş: "right-ring", ".": "right-pinky" },
   tr: { i: "right-pinky", ",": "right-pinky" },
   es: { "º": "left-pinky", "'": "right-pinky", "¡": "right-pinky", "+": "right-pinky", "´": "right-pinky", ">": "left-pinky", ç: "right-pinky", ñ: "right-pinky", á: "left-pinky", é: "left-middle", í: "right-middle", ó: "right-ring", ú: "right-index", ü: "right-index" },
+  fil: { ñ: "right-index" },
 };
 
 export function getFingerZone(key: string | undefined, locale: AppLocale): FingerZone | undefined {
@@ -30,13 +31,18 @@ export function getFingerZone(key: string | undefined, locale: AppLocale): Finge
   return FINGER_ZONE_OVERRIDES[locale]?.[normalized] ?? FINGER_ZONES[normalized];
 }
 
-export const KEYBOARD_ROWS: Record<AppLocale, readonly (readonly string[])[]> = {
-  en: [
+const QWERTY_ROWS = [
     ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="],
     ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "[", "]"],
     ["a", "s", "d", "f", "g", "h", "j", "k", "l", ";"],
     ["z", "x", "c", "v", "b", "n", "m", ",", ".", "/"],
-  ],
+  ] as const;
+
+export const KEYBOARD_ROWS: Record<AppLocale, readonly (readonly string[])[]> = {
+  en: QWERTY_ROWS,
+  id: QWERTY_ROWS,
+  ms: QWERTY_ROWS,
+  fil: QWERTY_ROWS,
   tr: [
     ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "*", "-"],
     ["q", "w", "e", "r", "t", "y", "u", "ı", "o", "p", "ğ", "ü"],

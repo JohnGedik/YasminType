@@ -11,6 +11,16 @@ test("sync requires a choice before copying a nonempty device to another account
   assert.equal(needsProgressChoice(emptyProgress(), local), false);
 });
 
+test("new language progress participates independently in cloud conflicts", () => {
+  for (const locale of ["id", "ms", "fil"]) {
+    const local = emptyProgress();
+    const remote = emptyProgress();
+    local[locale].completedSessions = 1;
+    assert.equal(needsProgressChoice(local, remote), true);
+    assert.equal(sameProgress(local, remote), false);
+  }
+});
+
 test("progress comparison ignores object key ordering", () => {
   const left = emptyProgress();
   const right = emptyProgress();

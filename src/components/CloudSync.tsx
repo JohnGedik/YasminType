@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { readProgressByLocale, type ProgressByLocale } from "@/lib/backup";
 import { emptyProgress, needsProgressChoice, sameProgress } from "@/lib/cloudProgress";
 import { retryTransientRequest } from "@/lib/cloudRetry";
+import { SUPPORTED_LOCALES } from "@/lib/locale";
 import type { Messages } from "@/lib/messages";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -14,6 +15,10 @@ type SyncStatus = "guest" | "checking" | "synced" | "saving" | "conflict" | "err
 interface RemoteProgress {
   revision: number;
   progress: ProgressByLocale | null;
+}
+
+function progressSummary(progress: ProgressByLocale): string {
+  return SUPPORTED_LOCALES.map((locale) => `${progress[locale].completedSessions} ${locale.toUpperCase()}`).join(" · ");
 }
 
 async function readRemote(client: SupabaseClient, userId: string, isCurrent: () => boolean): Promise<RemoteProgress> {
@@ -254,9 +259,9 @@ export function CloudSync({
           {status === "conflict" && remote && (
             <div className="cloud-conflict">
               <p>{t.cloudConflictDetail}</p>
-              <p>{t.cloudDeviceSummary(progress.en.completedSessions, progress.tr.completedSessions, progress.az.completedSessions, progress.es.completedSessions)}</p>
+              <p>{t.cloudDeviceSummary(progressSummary(progress))}</p>
               <p>{remote.progress
-                ? t.cloudAccountSummary(remote.progress.en.completedSessions, remote.progress.tr.completedSessions, remote.progress.az.completedSessions, remote.progress.es.completedSessions)
+                ? t.cloudAccountSummary(progressSummary(remote.progress))
                 : t.cloudAccountEmpty}</p>
               <div className="backup-actions">
                 <button type="button" className="primary-button" onClick={() => void save(progressRef.current, remote.revision)}>{t.cloudUseDevice}</button>

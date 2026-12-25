@@ -1,4 +1,7 @@
 import type { AppLocale } from "./types";
+import { indonesianMessages } from "./messages-id";
+import { malayMessages } from "./messages-ms";
+import { filipinoMessages } from "./messages-fil";
 
 const en = {
   navigation: "Main navigation",
@@ -134,7 +137,7 @@ const en = {
   welcomeTitle: "Welcome to YasminType",
   welcomeFingers: "Rest your index fingers on the raised F and J keys. Let your other fingers follow the home row.",
   welcomeScoring: "Type the text shown. Mistakes count even if corrected. Reach 95% accuracy and the speed target to master a lesson. You can skip levels to practice ahead.",
-  welcomeLanguages: "Choose EN, TR, AZ, or ES above. Select the matching English QWERTY, Turkish-Q, Azerbaijani Latin Q, or Spanish keyboard on your device.",
+  welcomeLanguages: "Choose a language above and select the matching keyboard layout on your device.",
   welcomeLocal: "Your progress is saved in this browser. You can export a backup below.",
   welcomeStart: "Let’s begin",
   backupTitle: "Your progress, your choice",
@@ -161,8 +164,8 @@ const en = {
   cloudRetry: "Retry sync",
   cloudConflict: "Choose which progress to keep before syncing.",
   cloudConflictDetail: "These copies differ. Choosing one replaces the other; they cannot be merged. Using account progress also restarts the current drill. Export a backup first if needed.",
-  cloudDeviceSummary: (en: number, tr: number, az: number, es: number) => `This device: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES lessons`,
-  cloudAccountSummary: (en: number, tr: number, az: number, es: number) => `Account: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES lessons`,
+  cloudDeviceSummary: (summary: string) => `This device: ${summary} lessons`,
+  cloudAccountSummary: (summary: string) => `Account: ${summary} lessons`,
   cloudAccountEmpty: "Account: no saved progress yet",
   cloudUseDevice: "Keep device progress",
   cloudUseAccount: "Keep account progress",
@@ -309,7 +312,7 @@ const tr: typeof en = {
   welcomeTitle: "YasminType’a hoş geldin",
   welcomeFingers: "İşaret parmaklarını çıkıntılı F ve J tuşlarına yerleştir. Diğer parmakların temel sırada kalsın.",
   welcomeScoring: "Gösterilen metni yaz. Düzeltilen hatalar da sayılır. Dersi başarmak için %95 doğruluğa ve hız hedefine ulaş. İleri seviyelerde çalışmak için seviyeleri atlayabilirsin.",
-  welcomeLanguages: "Yukarıdan EN, TR, AZ veya ES seç. Cihazında seçtiğin dile uygun İngilizce QWERTY, Türkçe Q, Azerbaycanca Latin Q veya İspanyolca klavyeyi seç.",
+  welcomeLanguages: "Yukarıdan bir dil seç. Cihazında seçtiğin dile uygun klavye düzenini kullan.",
   welcomeLocal: "İlerlemen bu tarayıcıya kaydedilir. Aşağıdan yedek indirebilirsin.",
   welcomeStart: "Başlayalım",
   backupTitle: "İlerlemen senin kontrolünde",
@@ -336,8 +339,8 @@ const tr: typeof en = {
   cloudRetry: "Eşitlemeyi tekrar dene",
   cloudConflict: "Eşitlemeden önce hangi ilerlemenin korunacağını seç.",
   cloudConflictDetail: "Bu kayıtlar farklı. Birini seçmek diğerinin üzerine yazar; kayıtlar birleştirilemez. Hesap ilerlemesini seçmek mevcut alıştırmayı da yeniden başlatır. Gerekirse önce yedek indir.",
-  cloudDeviceSummary: (en, tr, az, es) => `Bu cihaz: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES ders`,
-  cloudAccountSummary: (en, tr, az, es) => `Hesap: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES ders`,
+  cloudDeviceSummary: (summary) => `Bu cihaz: ${summary} ders`,
+  cloudAccountSummary: (summary) => `Hesap: ${summary} ders`,
   cloudAccountEmpty: "Hesap: henüz kaydedilmiş ilerleme yok",
   cloudUseDevice: "Cihazdaki ilerlemeyi koru",
   cloudUseAccount: "Hesaptaki ilerlemeyi koru",
@@ -484,7 +487,7 @@ const az: typeof en = {
   welcomeTitle: "YasminType-a xoş gəldin",
   welcomeFingers: "Şəhadət barmaqlarını çıxıntılı F və J düymələrinə qoy. Digər barmaqların əsas sırada qalsın.",
   welcomeScoring: "Göstərilən mətni yaz. Düzəldilmiş səhvlər də sayılır. Dərsi mənimsəmək üçün 95% dəqiqliyə və sürət hədəfinə çat. İrəli səviyyələrdə məşq etmək üçün səviyyələri keçə bilərsən.",
-  welcomeLanguages: "Yuxarıdan EN, TR, AZ və ya ES seç. Cihazında dilə uyğun İngilis QWERTY, Türk Q, Azərbaycan (Latın) Q və ya İspan klaviaturasını seç.",
+  welcomeLanguages: "Yuxarıdan bir dil seç. Cihazında həmin dilə uyğun klaviatura düzülüşündən istifadə et.",
   welcomeLocal: "İrəliləyişin bu brauzerdə saxlanılır. Aşağıdan ehtiyat nüsxə endirə bilərsən.",
   welcomeStart: "Başlayaq",
   backupTitle: "İrəliləyişin sənin nəzarətindədir",
@@ -511,8 +514,8 @@ const az: typeof en = {
   cloudRetry: "Yenidən sinxronlaşdır",
   cloudConflict: "Sinxronizasiyadan əvvəl hansı irəliləyişin saxlanacağını seç.",
   cloudConflictDetail: "Bu qeydlər fərqlidir. Birini seçmək digərini əvəz edir; qeydlər birləşdirilmir. Hesabdakı irəliləyişi seçmək cari məşqi yenidən başladır. Lazımdırsa, əvvəl ehtiyat nüsxə endir.",
-  cloudDeviceSummary: (en, tr, az, es) => `Bu cihaz: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES dərs`,
-  cloudAccountSummary: (en, tr, az, es) => `Hesab: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES dərs`,
+  cloudDeviceSummary: (summary) => `Bu cihaz: ${summary} dərs`,
+  cloudAccountSummary: (summary) => `Hesab: ${summary} dərs`,
   cloudAccountEmpty: "Hesab: hələ saxlanmış irəliləyiş yoxdur",
   cloudUseDevice: "Cihazdakı irəliləyişi saxla",
   cloudUseAccount: "Hesabdakı irəliləyişi saxla",
@@ -659,7 +662,7 @@ const es: typeof en = {
   welcomeTitle: "Bienvenido a YasminType",
   welcomeFingers: "Apoya los dedos índices sobre las teclas elevadas F y J. Deja que los otros dedos sigan la fila inicial.",
   welcomeScoring: "Escribe el texto mostrado. Los errores cuentan aunque los corrijas. Alcanza el 95% de precisión y el objetivo de velocidad para dominar una lección. Puedes saltar niveles para practicar por adelantado.",
-  welcomeLanguages: "Elige EN, TR, AZ o ES arriba. Selecciona en tu dispositivo el teclado correspondiente: inglés QWERTY, turco Q, azerí latino Q o español.",
+  welcomeLanguages: "Elige un idioma arriba y selecciona el teclado correspondiente en tu dispositivo.",
   welcomeLocal: "Tu progreso se guarda en este navegador. Puedes exportar una copia de seguridad abajo.",
   welcomeStart: "Vamos a empezar",
   backupTitle: "Tu progreso, tu decisión",
@@ -686,8 +689,8 @@ const es: typeof en = {
   cloudRetry: "Reintentar sincronización",
   cloudConflict: "Elige qué progreso conservar antes de sincronizar.",
   cloudConflictDetail: "Estas copias son diferentes. Elegir una reemplaza la otra; no se pueden combinar. Usar el progreso de la cuenta también reinicia la práctica actual. Exporta una copia primero si hace falta.",
-  cloudDeviceSummary: (en, tr, az, es) => `Este dispositivo: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES lecciones`,
-  cloudAccountSummary: (en, tr, az, es) => `Cuenta: ${en} EN · ${tr} TR · ${az} AZ · ${es} ES lecciones`,
+  cloudDeviceSummary: (summary) => `Este dispositivo: ${summary} lecciones`,
+  cloudAccountSummary: (summary) => `Cuenta: ${summary} lecciones`,
   cloudAccountEmpty: "Cuenta: todavía no hay progreso guardado",
   cloudUseDevice: "Conservar progreso del dispositivo",
   cloudUseAccount: "Conservar progreso de la cuenta",
@@ -701,4 +704,4 @@ const es: typeof en = {
 };
 
 export type Messages = typeof en;
-export const MESSAGES: Record<AppLocale, Messages> = { en, tr, az, es };
+export const MESSAGES: Record<AppLocale, Messages> = { en, tr, az, es, id: indonesianMessages, ms: malayMessages, fil: filipinoMessages };

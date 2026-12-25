@@ -28,7 +28,7 @@ test("saved lessons reject out-of-range levels, unsupported text, and inconsiste
 });
 
 test("checkpoints accept generated drills in every language, including whole-word overshoot", () => {
-  for (const locale of ["en", "tr", "az", "es"]) {
+  for (const locale of ["en", "tr", "az", "es", "id", "ms", "fil"]) {
     for (const level of getLevels(locale)) {
       const text = createDrill(level, () => 0.6);
       const saved = { ...checkpoint, levelId: level.id, text, results: [], attempts: 0,

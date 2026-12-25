@@ -9,14 +9,15 @@ const headers = {
   "content-type": "application/json",
 };
 
-function backupWithSessions(count) {
+function backupWithSessions(count, includeNewLanguages = false) {
   const empty = {
     version: 1, unlockedLevel: 1, bestByLevel: {}, masteredLevels: [], recentLessons: [],
     completedSessions: 0, totalWpm: 0, currentStreak: 0, longestStreak: 0, lastPracticeDate: null,
   };
   return {
     app: "YasminType", version: 1,
-    progress: { en: { ...empty, completedSessions: count }, tr: empty, az: empty, es: empty },
+    progress: { en: { ...empty, completedSessions: count }, tr: empty, az: empty, es: empty,
+      ...(includeNewLanguages ? { id: { ...empty, completedSessions: 2 }, ms: { ...empty, completedSessions: 3 }, fil: { ...empty, completedSessions: 4 } } : {}) },
   };
 }
 
@@ -34,11 +35,11 @@ async function restoreMockSession(page, expiresAt = Math.floor(Date.now() / 1000
   await page.reload();
 }
 
-async function importMockBackup(page, count) {
+async function importMockBackup(page, count, includeNewLanguages = false) {
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('input[type="file"]').setInputFiles({
     name: "progress.json", mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(backupWithSessions(count))),
+    buffer: Buffer.from(JSON.stringify(backupWithSessions(count, includeNewLanguages))),
   });
 }
 
@@ -102,10 +103,13 @@ test("retries transient sync errors and propagates sign-out to another tab", asy
   await expect(page.getByText("Progress is up to date.")).toBeVisible();
   expect(reads).toBe(2);
 
-  await importMockBackup(page, 1);
+  await importMockBackup(page, 1, true);
   await expect.poll(() => saves).toBe(2);
   await expect(page.getByText("Progress is up to date.")).toBeVisible();
   expect(account.progress.en.completedSessions).toBe(1);
+  expect(account.progress.id.completedSessions).toBe(2);
+  expect(account.progress.ms.completedSessions).toBe(3);
+  expect(account.progress.fil.completedSessions).toBe(4);
 
   const other = await context.newPage();
   await other.goto("/en");

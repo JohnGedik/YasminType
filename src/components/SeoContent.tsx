@@ -1,5 +1,6 @@
 import { LANGUAGE_URLS, SEO_COPY, SITE_URL } from "@/lib/seo";
 import type { AppLocale } from "@/lib/types";
+import { SUPPORTED_LOCALES } from "@/lib/locale";
 
 export function SeoContent({ locale }: { locale: AppLocale }) {
   const copy = SEO_COPY[locale];
@@ -11,7 +12,7 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
         "@id": `${SITE_URL}/#website`,
         name: "YasminType",
         url: SITE_URL,
-        inLanguage: ["en", "tr", "az", "es"],
+        inLanguage: SUPPORTED_LOCALES,
       },
       {
         "@type": "WebApplication",
@@ -19,12 +20,15 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
         name: "YasminType",
         url: LANGUAGE_URLS[locale],
         description: copy.description,
-        inLanguage: ["en", "tr", "az", "es"],
+        inLanguage: SUPPORTED_LOCALES,
         availableLanguage: [
           { "@type": "Language", name: "English", alternateName: "en" },
           { "@type": "Language", name: "Turkish", alternateName: "tr" },
           { "@type": "Language", name: "Azerbaijani", alternateName: "az" },
           { "@type": "Language", name: "Spanish", alternateName: "es" },
+          { "@type": "Language", name: "Indonesian", alternateName: "id" },
+          { "@type": "Language", name: "Malay", alternateName: "ms" },
+          { "@type": "Language", name: "Filipino", alternateName: "fil" },
         ],
         applicationCategory: "EducationalApplication",
         operatingSystem: "Any",
@@ -56,11 +60,14 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
       {copy.faqs.map((faq) => (
         <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>
       ))}
-      <nav aria-label={{ en: "Practice languages", tr: "Alıştırma dilleri", az: "Məşq dilləri", es: "Idiomas de práctica" }[locale]}>
+      <nav aria-label={{ en: "Practice languages", tr: "Alıştırma dilleri", az: "Məşq dilləri", es: "Idiomas de práctica", id: "Bahasa latihan", ms: "Bahasa latihan", fil: "Mga wika ng pagsasanay" }[locale]}>
         <a href="/en" hrefLang="en" lang="en">English typing practice</a>
         <a href="/tr" hrefLang="tr" lang="tr">Türkçe Q klavye alıştırması</a>
         <a href="/az" hrefLang="az" lang="az">Azərbaycanca Q klaviatura məşqi</a>
         <a href="/es" hrefLang="es" lang="es">Práctica de mecanografía en español</a>
+        <a href="/id" hrefLang="id" lang="id">Latihan mengetik bahasa Indonesia</a>
+        <a href="/ms" hrefLang="ms" lang="ms">Latihan menaip bahasa Melayu</a>
+        <a href="/fil" hrefLang="fil" lang="fil">Pagsasanay sa pagta-type sa Filipino</a>
         <a href="/typing-practice" lang="en">Multilingual typing practice guide (English)</a>
       </nav>
     </section>

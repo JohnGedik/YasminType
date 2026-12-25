@@ -23,6 +23,13 @@ test("Spanish browser locale is resolved to Spanish", () => {
   assert.equal(resolveLocale("tr", "es-ES"), "tr");
 });
 
+test("Indonesian, Malay, Filipino and Tagalog browser locales resolve correctly", () => {
+  for (const [language, expected] of [["id-ID", "id"], ["ms-MY", "ms"], ["fil-PH", "fil"], ["tl-PH", "fil"]]) {
+    assert.equal(resolveLocale(null, language), expected);
+    assert.equal(resolveLocale(expected, "en-US"), expected);
+  }
+});
+
 test("unsupported or missing browser languages fall back to English", () => {
   for (const language of ["", "de", "de-DE", "fr-FR", "it-IT", "pt-BR", "invalid"]) {
     assert.equal(resolveLocale(null, language), "en");

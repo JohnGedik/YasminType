@@ -1,11 +1,18 @@
 import type { AppLocale } from "./types";
 
 export const LOCALE_STORAGE_KEY = "yasmintype.locale";
-export const SUPPORTED_LOCALES = ["en", "tr", "az", "es"] as const;
-export const LANGUAGE_NAMES: Record<AppLocale, string> = { en: "English", tr: "Türkçe", az: "Azərbaycanca", es: "Español" };
+export const SUPPORTED_LOCALES = ["en", "tr", "az", "es", "id", "ms", "fil"] as const satisfies readonly AppLocale[];
+export const LANGUAGE_NAMES: Record<AppLocale, string> = {
+  en: "English", tr: "Türkçe", az: "Azərbaycanca", es: "Español",
+  id: "Bahasa Indonesia", ms: "Bahasa Melayu", fil: "Filipino",
+};
+
+function isLocale(value: string | null): value is AppLocale {
+  return SUPPORTED_LOCALES.some((locale) => locale === value);
+}
 
 export function resolveLocale(saved: string | null, browserLanguage: string): AppLocale {
-  if (saved === "en" || saved === "tr" || saved === "az" || saved === "es") return saved;
+  if (isLocale(saved)) return saved;
 
   const primaryLanguage = (browserLanguage || "")
     .split(",")[0]
@@ -13,9 +20,8 @@ export function resolveLocale(saved: string | null, browserLanguage: string): Ap
     .toLowerCase()
     .split("-")[0];
 
-  if (primaryLanguage === "az") return "az";
-  if (primaryLanguage === "es") return "es";
-  if (primaryLanguage === "tr") return "tr";
+  if (primaryLanguage === "tl") return "fil";
+  if (isLocale(primaryLanguage)) return primaryLanguage;
   return "en";
 }
 

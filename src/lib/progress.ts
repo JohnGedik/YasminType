@@ -1,10 +1,19 @@
 import { LEVELS } from "./levelConfig.ts";
-import type { LessonResult, RecentLesson, UserProgress } from "./types";
+import type { AppLocale, LessonResult, RecentLesson, UserProgress } from "./types";
 
 export const PROGRESS_STORAGE_KEY = "yasmintype.progress.v1";
 export const TURKISH_PROGRESS_STORAGE_KEY = "yasmintype.progress.tr.v1";
 export const AZERBAIJANI_PROGRESS_STORAGE_KEY = "yasmintype.progress.az.v1";
 export const SPANISH_PROGRESS_STORAGE_KEY = "yasmintype.progress.es.v1";
+export const PROGRESS_STORAGE_KEYS: Record<AppLocale, string> = {
+  en: PROGRESS_STORAGE_KEY,
+  tr: TURKISH_PROGRESS_STORAGE_KEY,
+  az: AZERBAIJANI_PROGRESS_STORAGE_KEY,
+  es: SPANISH_PROGRESS_STORAGE_KEY,
+  id: "yasmintype.progress.id.v1",
+  ms: "yasmintype.progress.ms.v1",
+  fil: "yasmintype.progress.fil.v1",
+};
 export const THEME_STORAGE_KEY = "yasmintype.theme";
 export const SOUND_STORAGE_KEY = "yasmintype.sound";
 export const RECENT_LESSON_LIMIT = 5;

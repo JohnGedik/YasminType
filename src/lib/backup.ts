@@ -1,4 +1,5 @@
-import { AZERBAIJANI_LEVELS, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { getLevels } from "./levelConfig.ts";
+import { SUPPORTED_LOCALES } from "./locale.ts";
 import { DEFAULT_PROGRESS } from "./progress.ts";
 import type { AppLocale, UserProgress } from "./types";
 
@@ -50,27 +51,23 @@ export function isValidProgress(value: unknown, levelCount: number): value is Us
 }
 
 export function isProgressByLocale(value: unknown): value is ProgressByLocale {
-  return isRecord(value) &&
-    isValidProgress(value.en, LEVELS.length) &&
-    isValidProgress(value.tr, TURKISH_LEVELS.length) &&
-    isValidProgress(value.az, AZERBAIJANI_LEVELS.length) &&
-    isValidProgress(value.es, SPANISH_LEVELS.length);
+  return isRecord(value) && SUPPORTED_LOCALES.every((locale) =>
+    isValidProgress(value[locale], getLevels(locale).length));
 }
 
 export function readProgressByLocale(value: unknown): ProgressByLocale {
-  if (!isRecord(value) || !isValidProgress(value.en, LEVELS.length) || !isValidProgress(value.tr, TURKISH_LEVELS.length)) {
+  if (!isRecord(value)) {
     throw new Error("Invalid progress");
   }
-  const fresh = () => ({ ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] });
-  const az = Object.hasOwn(value, "az")
-    ? (isValidProgress(value.az, AZERBAIJANI_LEVELS.length) ? value.az : null)
-    : fresh();
-  if (az === null) throw new Error("Invalid Azerbaijani progress");
-  const es = Object.hasOwn(value, "es")
-    ? (isValidProgress(value.es, SPANISH_LEVELS.length) ? value.es : null)
-    : fresh();
-  if (es === null) throw new Error("Invalid Spanish progress");
-  return { en: value.en, tr: value.tr, az, es };
+  const read = (locale: AppLocale): UserProgress => {
+    if (!Object.hasOwn(value, locale) && locale !== "en" && locale !== "tr") {
+      return { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] };
+    }
+    const progress = value[locale];
+    if (!isValidProgress(progress, getLevels(locale).length)) throw new Error(`Invalid ${locale} progress`);
+    return progress;
+  };
+  return { en: read("en"), tr: read("tr"), az: read("az"), es: read("es"), id: read("id"), ms: read("ms"), fil: read("fil") };
 }
 
 export function createBackup(progress: ProgressByLocale): string {

@@ -28,6 +28,7 @@ export function TypingArea({
 }: TypingAreaProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const composingRef = useRef(false);
 
   useEffect(() => {
     if (ready && !paused) inputRef.current?.focus({ preventScroll: true });
@@ -97,12 +98,21 @@ export function TypingArea({
         spellCheck={false}
         inputMode="text"
         disabled={!ready || paused}
-        value=""
-        onChange={(event) => {
+        onCompositionStart={() => { composingRef.current = true; }}
+        onCompositionEnd={(event) => {
+          composingRef.current = false;
           const value = event.currentTarget.value;
+          event.currentTarget.value = "";
+          if (value) onKey(value.normalize("NFC").slice(-1));
+        }}
+        onChange={(event) => {
+          if (composingRef.current) return;
+          const value = event.currentTarget.value;
+          event.currentTarget.value = "";
           if (value) onKey(value.slice(-1));
         }}
         onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
           if (event.metaKey || (event.ctrlKey && !event.altKey) || (event.altKey && !event.ctrlKey)) return;
           if (event.key === "Backspace") {
             event.preventDefault();

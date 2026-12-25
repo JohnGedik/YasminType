@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createBackup, parseBackup, readProgressByLocale } from "./backup.ts";
 import { DEFAULT_PROGRESS, recordLesson } from "./progress.ts";
-import { AZERBAIJANI_LEVELS, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { AZERBAIJANI_LEVELS, FILIPINO_LEVELS, INDONESIAN_LEVELS, LEVELS, MALAY_LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
 
 test("backups round trip all languages and reject malformed or out-of-range data", () => {
   const progress = {
@@ -10,6 +10,9 @@ test("backups round trip all languages and reject malformed or out-of-range data
     tr: DEFAULT_PROGRESS,
     az: recordLesson(DEFAULT_PROGRESS, 1, { wpm: 25, accuracy: 100, errors: 0, passed: true }, new Date(2026, 0, 5)),
     es: DEFAULT_PROGRESS,
+    id: recordLesson(DEFAULT_PROGRESS, 1, { wpm: 24, accuracy: 98, errors: 1, passed: true }, new Date(2026, 0, 5)),
+    ms: recordLesson(DEFAULT_PROGRESS, 1, { wpm: 25, accuracy: 99, errors: 1, passed: true }, new Date(2026, 0, 5)),
+    fil: recordLesson(DEFAULT_PROGRESS, 1, { wpm: 26, accuracy: 100, errors: 0, passed: true }, new Date(2026, 0, 5)),
   };
   assert.deepEqual(parseBackup(createBackup(progress)), progress);
   for (const mutate of [
@@ -20,6 +23,9 @@ test("backups round trip all languages and reject malformed or out-of-range data
     (backup) => { delete backup.progress.tr; },
     (backup) => { backup.progress.az.unlockedLevel = 100; },
     (backup) => { backup.progress.az = null; },
+    (backup) => { backup.progress.id = null; },
+    (backup) => { backup.progress.ms.unlockedLevel = 999; },
+    (backup) => { backup.progress.fil = {}; },
   ]) {
     const backup = JSON.parse(createBackup(progress));
     mutate(backup);
@@ -28,10 +34,10 @@ test("backups round trip all languages and reject malformed or out-of-range data
   assert.throws(() => parseBackup("not JSON"));
 });
 
-test("legacy backups and cloud rows retain English/Turkish and initialize only missing Azerbaijani progress", () => {
+test("legacy backups and cloud rows initialize missing later languages", () => {
   const legacy = { en: DEFAULT_PROGRESS, tr: DEFAULT_PROGRESS };
   const upgraded = readProgressByLocale(legacy);
-  assert.deepEqual(upgraded, { ...legacy, az: DEFAULT_PROGRESS, es: DEFAULT_PROGRESS });
+  assert.deepEqual(upgraded, { ...legacy, az: DEFAULT_PROGRESS, es: DEFAULT_PROGRESS, id: DEFAULT_PROGRESS, ms: DEFAULT_PROGRESS, fil: DEFAULT_PROGRESS });
   assert.deepEqual(parseBackup(JSON.stringify({ app: "YasminType", version: 1, progress: legacy })), upgraded);
   assert.throws(() => readProgressByLocale({ ...legacy, az: {} }));
   assert.throws(() => readProgressByLocale({ ...legacy, az: undefined }));
@@ -41,6 +47,7 @@ test("practice-ahead attempts round trip through backups and cloud validation wi
   const failed = { wpm: 12, accuracy: 80, errors: 5, passed: false };
   const progress = Object.fromEntries([
     ["en", LEVELS], ["tr", TURKISH_LEVELS], ["az", AZERBAIJANI_LEVELS], ["es", SPANISH_LEVELS],
+    ["id", INDONESIAN_LEVELS], ["ms", MALAY_LEVELS], ["fil", FILIPINO_LEVELS],
   ].map(([locale, levels]) => [locale, recordLesson(DEFAULT_PROGRESS, levels.length, failed, new Date(2026, 0, 5), levels.length)]));
   assert.deepEqual(parseBackup(createBackup(progress)), progress);
   assert.deepEqual(readProgressByLocale(progress), progress);

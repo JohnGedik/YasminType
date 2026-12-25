@@ -6,8 +6,9 @@ import type { AppLocale, KeystrokeEvent } from "@/lib/types";
 type Point = { x: number; y: number };
 type KeyboardGeometry = { width: number; height: number; keys: Record<string, Point>; keyWidth: number };
 
+const QWERTY_HOME: Record<FingerZone, string> = { "left-pinky": "a", "left-ring": "s", "left-middle": "d", "left-index": "f", "left-thumb": " ", "right-thumb": " ", "right-index": "j", "right-middle": "k", "right-ring": "l", "right-pinky": ";" };
 const HOME_KEYS: Record<AppLocale, Record<FingerZone, string>> = {
-  en: { "left-pinky": "a", "left-ring": "s", "left-middle": "d", "left-index": "f", "left-thumb": " ", "right-thumb": " ", "right-index": "j", "right-middle": "k", "right-ring": "l", "right-pinky": ";" },
+  en: QWERTY_HOME, id: QWERTY_HOME, ms: QWERTY_HOME, fil: QWERTY_HOME,
   tr: { "left-pinky": "a", "left-ring": "s", "left-middle": "d", "left-index": "f", "left-thumb": " ", "right-thumb": " ", "right-index": "j", "right-middle": "k", "right-ring": "l", "right-pinky": "ş" },
   az: { "left-pinky": "a", "left-ring": "s", "left-middle": "d", "left-index": "f", "left-thumb": " ", "right-thumb": " ", "right-index": "j", "right-middle": "k", "right-ring": "l", "right-pinky": "ı" },
   es: { "left-pinky": "a", "left-ring": "s", "left-middle": "d", "left-index": "f", "left-thumb": " ", "right-thumb": " ", "right-index": "j", "right-middle": "k", "right-ring": "l", "right-pinky": "ñ" },
@@ -70,7 +71,8 @@ export function FingerGuide({ keyboardRef, nextKey, lastStroke, strokeId, locale
   const hitFinger = getFingerZone(lastStroke?.key, locale);
   const targetKey = hitFinger ? lastStroke?.key : nextKey;
   const activeFinger = hitFinger ?? nextFinger;
-  const target = targetKey === undefined ? undefined : keys[normalizeKey(targetKey, locale)];
+  const normalizedTarget = targetKey === undefined ? undefined : normalizeKey(targetKey, locale);
+  const target = normalizedTarget === undefined ? undefined : keys[locale === "fil" && normalizedTarget === "ñ" ? "n" : normalizedTarget];
   const space = keys[" "];
   if (!space || !keyWidth) return null;
 

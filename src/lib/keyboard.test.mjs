@@ -19,6 +19,7 @@ test("finger guidance respects layout, casing, and unsupported keys", () => {
   assert.equal(getFingerZone("Ü", "az"), "left-ring");
   assert.equal(getFingerZone("Ç", "es"), "right-pinky");
   assert.equal(getFingerZone("Ú", "es"), "right-index");
+  assert.equal(getFingerZone("Ñ", "fil"), "right-index");
   assert.equal(getFingerZone("?", "en"), undefined);
   assert.equal(getFingerZone(undefined, "en"), undefined);
 });

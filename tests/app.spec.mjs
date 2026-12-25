@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const locales = ["en", "tr", "az", "es"];
+const locales = ["en", "tr", "az", "es", "id", "ms", "fil"];
 const site = "https://yasmin-type.app";
 
 test("locale pages expose reciprocal SEO metadata and structured data", async ({ page }) => {
@@ -105,6 +105,41 @@ test("mobile layout is usable without horizontal page overflow", async ({ page }
     content: document.documentElement.scrollWidth,
   }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+  for (const locale of locales) await expect(page.locator(`.language-switch a[href="/${locale}"]`)).toBeVisible();
+});
+
+for (const locale of ["id", "ms", "fil"]) {
+  test(`${locale} practice saves independently after reload`, async ({ page }) => {
+    await page.goto(`/${locale}`);
+    await page.locator(".welcome-dialog button").click();
+    const text = await page.locator("#typing-target").textContent();
+    await page.locator(".typing-capture").focus();
+    await page.keyboard.type(text);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const key = `yasmintype.progress.${locale}.v1`;
+    await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.completedSessions, key)).toBe(1);
+    await page.reload();
+    await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.completedSessions, key)).toBe(1);
+  });
+}
+
+test("composition is counted once when a character is committed", async ({ page }) => {
+  await page.goto("/fil");
+  await page.locator(".welcome-dialog button").click();
+  const input = page.locator(".typing-capture");
+  await input.focus();
+  await input.evaluate((element) => {
+    element.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(element, "n");
+    element.dispatchEvent(new InputEvent("input", { bubbles: true, data: "n", isComposing: true }));
+  });
+  await expect(page.locator(".target-char.correct, .target-char.incorrect")).toHaveCount(0);
+  await input.evaluate((element) => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(element, "ñ");
+    element.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "ñ" }));
+    element.dispatchEvent(new InputEvent("input", { bubbles: true, data: "ñ" }));
+  });
+  await expect(page.locator(".target-char.correct, .target-char.incorrect")).toHaveCount(1);
 });
 
 for (const locale of locales) {

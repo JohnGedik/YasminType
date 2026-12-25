@@ -1,5 +1,5 @@
 export type CoachTone = "intro" | "encouragement" | "celebration" | "retry";
-export type AppLocale = "en" | "tr" | "az" | "es";
+export type AppLocale = "en" | "tr" | "az" | "es" | "id" | "ms" | "fil";
 
 export interface LevelDefinition {
   id: number;

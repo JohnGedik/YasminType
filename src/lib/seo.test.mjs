@@ -22,6 +22,18 @@ test("language URLs provide canonical and hreflang targets", () => {
     tr: "https://yasmin-type.app/tr",
     az: "https://yasmin-type.app/az",
     es: "https://yasmin-type.app/es",
+    id: "https://yasmin-type.app/id",
+    ms: "https://yasmin-type.app/ms",
+    fil: "https://yasmin-type.app/fil",
     "x-default": "https://yasmin-type.app",
   });
+
+});
+
+test("new languages have localized SEO content", () => {
+  for (const [locale, term] of [["id", "Indonesia"], ["ms", "Melayu"], ["fil", "Filipino"]]) {
+    assert.ok(SEO_COPY[locale].title.includes(term));
+    assert.ok(SEO_COPY[locale].intro.includes(term));
+    assert.ok(SEO_COPY[locale].faqs.length > 0);
+  }
 });

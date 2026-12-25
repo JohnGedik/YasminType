@@ -92,7 +92,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
   box-shadow: 0 4px 14px rgba(20, 60, 43, 0.04);
 }
 .level-select-button svg { width: 14px; stroke: currentColor; stroke-width: 1.7; fill: none; }
-.language-switch { display: inline-flex; flex: 0 0 auto; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.language-switch { display: inline-flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: center; max-width: 100%; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .language-switch a { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 2px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none; }
 .language-switch a[aria-current="page"] { background: var(--gold-wash); color: var(--ink); }
 .language-switch a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }

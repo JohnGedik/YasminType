@@ -19,22 +19,19 @@ import { YasminCoachBanner } from "./YasminCoachBanner";
 import { WelcomeDialog } from "./WelcomeDialog";
 import { useKeySounds } from "./useKeySounds";
 import { useLessonTimer } from "./useLessonTimer";
-import { AZERBAIJANI_LEVELS, createDrill, formatKeys, getLevel, getLevels, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "@/lib/levelConfig";
+import { createDrill, formatKeys, getLevel, getLevels, LEVELS } from "@/lib/levelConfig";
 import { createBackup, parseBackup } from "@/lib/backup";
 import { LANGUAGE_NAMES, LOCALE_STORAGE_KEY, normalizeKey, resolveLocale, SUPPORTED_LOCALES } from "@/lib/locale";
 import { MESSAGES } from "@/lib/messages";
 import {
   activeStreak,
-  DEFAULT_PROGRESS,
   parseStoredProgress,
-  PROGRESS_STORAGE_KEY,
-  TURKISH_PROGRESS_STORAGE_KEY,
-  AZERBAIJANI_PROGRESS_STORAGE_KEY,
-  SPANISH_PROGRESS_STORAGE_KEY,
+  PROGRESS_STORAGE_KEYS,
   recordLesson,
   THEME_STORAGE_KEY,
 } from "@/lib/progress";
 import { calculateLessonResult } from "@/lib/scoring";
+import { emptyProgress } from "@/lib/cloudProgress";
 import type {
   CharacterResult,
   AppLocale,
@@ -64,12 +61,7 @@ function introMessage(levelId: number, locale: AppLocale): CoachMessage {
 export function YasminTypeApp({ initialLocale, children }: { initialLocale?: AppLocale; children?: ReactNode }) {
   const router = useRouter();
   const [locale, setLocale] = useState<AppLocale>(initialLocale ?? "en");
-  const [progressByLocale, setProgressByLocale] = useState<Record<AppLocale, UserProgress>>({
-    en: DEFAULT_PROGRESS,
-    tr: DEFAULT_PROGRESS,
-    az: DEFAULT_PROGRESS,
-    es: DEFAULT_PROGRESS,
-  });
+  const [progressByLocale, setProgressByLocale] = useState<Record<AppLocale, UserProgress>>(emptyProgress);
   const [selectedLevel, setSelectedLevel] = useState(1);
   const [drill, setDrill] = useState(INITIAL_DRILL);
   const [results, setResults] = useState<CharacterResult[]>([]);
@@ -144,13 +136,13 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
         router.replace(`/${selectedLocale}${window.location.search}`);
         return;
       }
-      const storedEnglish = parseStoredProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEY), LEVELS.length);
-      const storedTurkish = parseStoredProgress(window.localStorage.getItem(TURKISH_PROGRESS_STORAGE_KEY), TURKISH_LEVELS.length);
-      const storedAzerbaijani = parseStoredProgress(window.localStorage.getItem(AZERBAIJANI_PROGRESS_STORAGE_KEY), AZERBAIJANI_LEVELS.length);
-      const storedSpanish = parseStoredProgress(window.localStorage.getItem(SPANISH_PROGRESS_STORAGE_KEY), SPANISH_LEVELS.length);
+      const storedProgress = emptyProgress();
+      for (const language of SUPPORTED_LOCALES) {
+        storedProgress[language] = parseStoredProgress(window.localStorage.getItem(PROGRESS_STORAGE_KEYS[language]), getLevels(language).length);
+      }
       const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
       const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setProgressByLocale({ en: storedEnglish, tr: storedTurkish, az: storedAzerbaijani, es: storedSpanish });
+      setProgressByLocale(storedProgress);
       setLocale(selectedLocale);
       setToday(new Date());
       try {
@@ -228,10 +220,9 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
 
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.en));
-    window.localStorage.setItem(TURKISH_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.tr));
-    window.localStorage.setItem(AZERBAIJANI_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.az));
-    window.localStorage.setItem(SPANISH_PROGRESS_STORAGE_KEY, JSON.stringify(progressByLocale.es));
+    for (const language of SUPPORTED_LOCALES) {
+      window.localStorage.setItem(PROGRESS_STORAGE_KEYS[language], JSON.stringify(progressByLocale[language]));
+    }
   }, [hydrated, progressByLocale]);
 
   useEffect(() => {
@@ -399,7 +390,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
 
   const resetProgress = useCallback(() => {
     if (!confirmPracticeAction(t.confirmReset)) return;
-    const fresh: UserProgress = { ...DEFAULT_PROGRESS, bestByLevel: {}, masteredLevels: [], recentLessons: [] };
+    const fresh = emptyProgress()[locale];
     setProgressByLocale((current) => ({ ...current, [locale]: fresh }));
     startDrill(1);
   }, [confirmPracticeAction, locale, startDrill, t.confirmReset]);

@@ -4,15 +4,15 @@ import { BrandMark } from "@/components/BrandMark";
 import { PRACTICE_GUIDE_URL, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Free typing practice in four languages | YasminType",
-  description: "Choose English, Turkish, Azerbaijani, or Spanish typing practice and learn how to get started with the matching keyboard layout.",
+  title: "Free typing practice in seven languages | YasminType",
+  description: "Choose English, Turkish, Azerbaijani, Spanish, Indonesian, Malay, or Filipino typing practice and learn how to get started.",
   alternates: { canonical: PRACTICE_GUIDE_URL },
   openGraph: {
     type: "website",
     siteName: "YasminType",
     url: PRACTICE_GUIDE_URL,
-    title: "Free typing practice in four languages | YasminType",
-    description: "Practice touch typing in English, Turkish, Azerbaijani, and Spanish.",
+    title: "Free typing practice in seven languages | YasminType",
+    description: "Practice touch typing in English, Turkish, Azerbaijani, Spanish, Indonesian, Malay, and Filipino.",
     images: [{ url: `${SITE_URL}/share-image`, width: 1200, height: 630, alt: "YasminType" }],
   },
 };
@@ -22,13 +22,16 @@ const languages = [
   { code: "tr", name: "Türkçe", layout: "Turkish Q", text: "Practice Turkish letters with the Turkish Q keyboard layout." },
   { code: "az", name: "Azərbaycanca", layout: "Azerbaijani Latin Q", text: "Practice the Azerbaijani Latin Q layout, including its language-specific letters." },
   { code: "es", name: "Español", layout: "Spanish", text: "Practice Spanish typing with the Spanish keyboard layout." },
+  { code: "id", name: "Bahasa Indonesia", layout: "QWERTY", text: "Practice Indonesian words with a QWERTY keyboard." },
+  { code: "ms", name: "Bahasa Melayu", layout: "QWERTY", text: "Practice Malay words with a QWERTY keyboard." },
+  { code: "fil", name: "Filipino", layout: "QWERTY", text: "Practice Filipino words with a QWERTY keyboard. Use US International or another input method for ñ." },
 ] as const;
 
 export default function PracticeGuide() {
   return (
     <main className="practice-guide">
       <header><Link href="/"><BrandMark /></Link></header>
-      <h1>Free touch typing practice in four languages</h1>
+      <h1>Free touch typing practice in seven languages</h1>
       <p>Choose a language and select the matching keyboard layout on your device. Your progress is saved separately for each language.</p>
       <h2>Choose your language</h2>
       <ul>

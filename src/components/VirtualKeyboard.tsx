@@ -43,10 +43,11 @@ export function VirtualKeyboard({
           <div className={`keyboard-row keyboard-row-${rowIndex}`} key={row.join("")}>
             {row.map((key) => {
               const normalizedNext = nextKey && normalizeKey(nextKey, locale);
-              const isNext = normalizedNext === key;
-              const isUnlocked = unlocked.has(key);
+              const isNext = normalizedNext === key || (locale === "fil" && normalizedNext === "ñ" && key === "n");
+              const isUnlocked = unlocked.has(key) || (locale === "fil" && key === "n" && unlocked.has("ñ"));
               const flash =
-                lastStroke && normalizeKey(lastStroke.key, locale) === key
+                lastStroke && (normalizeKey(lastStroke.key, locale) === key ||
+                  (locale === "fil" && normalizeKey(lastStroke.key, locale) === "ñ" && key === "n"))
                   ? lastStroke.correct
                     ? "correct"
                     : "incorrect"
@@ -63,7 +64,7 @@ export function VirtualKeyboard({
                   key={key}
                   aria-label={`${key}${key === "f" || key === "j" ? `, ${t.homeKey}` : ""}`}
                 >
-                  <span key={flash ? `label-${strokeId}` : "rest"} className={flash ? `key-label hit-${flash}` : "key-label"}>{key.toLocaleUpperCase(locale)}</span>
+                  <span key={flash ? `label-${strokeId}` : "rest"} className={flash ? `key-label hit-${flash}` : "key-label"}>{locale === "fil" && key === "n" && unlocked.has("ñ") ? "N · Ñ" : key.toLocaleUpperCase(locale)}</span>
                   {flash && <span key={`effect-${strokeId}`} className="key-effects" data-hit={flash} aria-hidden="true"><i className="key-ripple" /><i className="key-spark" /><i className="key-spark" /><i className="key-spark" /><i className="key-spark" /></span>}
                   {(key === "f" || key === "j") && <i className="home-bump" />}
                 </div>

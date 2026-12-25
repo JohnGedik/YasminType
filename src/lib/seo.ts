@@ -9,16 +9,19 @@ export const LANGUAGE_URLS = {
   tr: `${SITE_URL}/tr`,
   az: `${SITE_URL}/az`,
   es: `${SITE_URL}/es`,
+  id: `${SITE_URL}/id`,
+  ms: `${SITE_URL}/ms`,
+  fil: `${SITE_URL}/fil`,
   "x-default": SITE_URL,
 };
 
 export const SEO_COPY = {
   en: {
-    title: "YasminType | Multilingual Touch Typing in 4 Languages",
-    description: "Practice touch typing in English, Turkish, Azerbaijani, and Spanish with free QWERTY lessons, guided drills, speed and accuracy tracking, and a virtual keyboard.",
-    keywords: ["multilingual touch typing", "English typing practice", "Turkish Q typing", "Azerbaijani Latin Q typing", "Spanish typing practice", "free typing tutor"],
+    title: "YasminType | Multilingual Touch Typing in 7 Languages",
+    description: "Practice touch typing in seven languages, including Indonesian, Malay, Filipino, English, Turkish, Azerbaijani and Spanish, with free guided lessons.",
+    keywords: ["multilingual touch typing", "English typing practice", "Turkish Q typing", "Azerbaijani Latin Q typing", "Spanish typing practice", "Indonesian typing practice", "Malay typing practice", "Filipino typing practice", "free typing tutor"],
     heading: "Learn touch typing, one calm lesson at a time",
-    intro: "YasminType is a free multilingual touch-typing tutor for English QWERTY, Turkish-Q, Azerbaijani Latin Q, and Spanish keyboards. Switch languages at any time and keep a separate learning path for each language.",
+    intro: "YasminType is a free multilingual touch-typing tutor for English, Turkish, Azerbaijani, Spanish, Indonesian, Malay and Filipino. Switch languages at any time and keep a separate learning path for each language.",
     guideTitle: "Getting started with English QWERTY",
     guide: "Select EN and the matching English QWERTY layout on your device. Begin with F and J on the home row, keep your eyes on the text, and build accuracy before trying to type faster. Each lesson adds keys to those you have already practiced.",
     featuresTitle: "Typing practice that grows with you",
@@ -42,7 +45,7 @@ export const SEO_COPY = {
     description: "İngilizce, Türkçe, Azerbaycanca ve İspanyolca on parmak yazma alıştırması yapın. Türkçe Q, QWERTY ve ücretsiz dersler, sanal klavye, hız ve doğruluk takibi sunar.",
     keywords: ["çoklu dil klavye çalışması", "Türkçe Q klavye", "İngilizce klavye çalışması", "Azerbaycanca klavye", "İspanyolca klavye", "ücretsiz yazma eğitimi"],
     heading: "On parmak yazmayı adım adım öğrenin",
-    intro: "YasminType; İngilizce QWERTY, Türkçe Q, Azerbaycanca Latin Q ve İspanyolca klavyeler için ücretsiz çok dilli bir on parmak yazma uygulamasıdır. Dil değiştirin ve her dil için ayrı ilerleme izleyin.",
+    intro: "YasminType; İngilizce, Türkçe, Azerbaycanca, İspanyolca, Endonezce, Malayca ve Filipince için ücretsiz çok dilli bir on parmak yazma uygulamasıdır. Dil değiştirin ve her dil için ayrı ilerleme izleyin.",
     guideTitle: "Türkçe Q klavyeyle başlayın",
     guide: "TR seçeneğini ve cihazınızda Türkçe Q klavye düzenini seçin. Temel sıradaki F ve J tuşlarıyla başlayın; hızlanmadan önce metne bakarak doğru yazmaya odaklanın. Dersler öğrendiğiniz tuşlara yenilerini ekler.",
     featuresTitle: "Sizinle birlikte gelişen klavye alıştırmaları",
@@ -66,7 +69,7 @@ export const SEO_COPY = {
     description: "İngilis, türk, Azərbaycan və ispan dillərində onbarmaq yazma məşqi edin. Pulsuz klaviatura dərsləri, sürət, dəqiqlik və virtual klaviatura.",
     keywords: ["çoxdilli onbarmaq yazı", "Azərbaycan Latin Q klaviatura", "İngilis dilində yazı", "Türk Q klaviatura", "İspan dilində yazı", "pulsuz yazı dərsi"],
     heading: "Onbarmaq yazmağı addım-addım öyrənin",
-    intro: "YasminType İngilis QWERTY, Türk Q, Azərbaycan Latin Q və İspan klaviaturaları üçün pulsuz çoxdilli onbarmaq yazı tətbiqidir. Dilləri istənilən vaxt dəyişin və hər dil üçün ayrıca irəliləyiş izləyin.",
+    intro: "YasminType İngilis, Türk, Azərbaycan, İspan, İndoneziya, Malay və Filippin dilləri üçün pulsuz çoxdilli onbarmaq yazı tətbiqidir. Dilləri istənilən vaxt dəyişin və hər dil üçün ayrıca irəliləyiş izləyin.",
     guideTitle: "Azərbaycan Latin Q klaviaturası ilə başlayın",
     guide: "AZ seçin və cihazınızda Azərbaycan (Latın) Q klaviatura düzülüşünü aktiv edin. Əsas sıradakı F və J düymələrindən başlayın; sürəti artırmazdan əvvəl mətnə baxaraq dəqiq yazmağa diqqət edin. Dərslər öyrəndiyiniz düymələrə yenilərini əlavə edir.",
     featuresTitle: "Sizinlə birlikdə inkişaf edən məşqlər",
@@ -90,7 +93,7 @@ export const SEO_COPY = {
     description: "Practica mecanografía en inglés, turco, azerbaiyano y español con lecciones gratuitas QWERTY, ejercicios guiados, velocidad, precisión y teclado virtual.",
     keywords: ["mecanografía multilingüe", "práctica de mecanografía inglés", "teclado turco Q", "teclado azerbaiyano Latin Q", "práctica español", "tutor de mecanografía gratis"],
     heading: "Aprende mecanografía, una lección tranquila a la vez",
-    intro: "YasminType es un tutor gratuito y multilingüe de mecanografía para teclados inglés QWERTY, turco-Q, azerbaiyano Latin Q y español. Cambia de idioma cuando quieras y sigue una ruta independiente en cada idioma.",
+    intro: "YasminType es un tutor gratuito y multilingüe de mecanografía en inglés, turco, azerbaiyano, español, indonesio, malayo y filipino. Cambia de idioma cuando quieras y sigue una ruta independiente en cada idioma.",
     guideTitle: "Empieza con el teclado español",
     guide: "Elige ES y activa el teclado español en tu dispositivo. Comienza con F y J en la fila central, mantén la vista en el texto y prioriza la precisión antes de aumentar la velocidad. Cada lección añade teclas a las que ya has practicado.",
     featuresTitle: "Práctica de mecanografía que crece contigo",
@@ -109,9 +112,60 @@ export const SEO_COPY = {
       { question: "¿Tengo que iniciar sesión?", answer: "No. El progreso de invitado se guarda en este navegador. La sincronización opcional requiere iniciar sesión." },
     ],
   },
+  id: {
+    title: "Latihan Mengetik Bahasa Indonesia Gratis | YasminType",
+    description: "Belajar mengetik sepuluh jari dalam bahasa Indonesia dengan pelajaran QWERTY gratis, latihan bertahap, serta pemantauan kecepatan dan akurasi.",
+    keywords: ["latihan mengetik bahasa Indonesia", "mengetik sepuluh jari", "belajar mengetik QWERTY", "latihan mengetik gratis"],
+    heading: "Belajar mengetik dengan tenang, satu pelajaran demi satu",
+    intro: "YasminType adalah tutor mengetik multibahasa gratis. Berlatih dalam bahasa Indonesia dan enam bahasa lain dengan kemajuan terpisah untuk setiap bahasa.",
+    guideTitle: "Mulai dengan keyboard QWERTY",
+    guide: "Pilih ID dan tata letak QWERTY di perangkat Anda. Letakkan jari telunjuk pada F dan J, lihat teks, dan utamakan ketepatan sebelum kecepatan.",
+    featuresTitle: "Latihan mengetik yang berkembang bersama Anda",
+    features: ["Pelajaran bertahap memperkenalkan tombol baru.", "Pantau kata per menit, akurasi, dan kesalahan.", "Capai akurasi 95% dan target kecepatan untuk menuntaskan pelajaran.", "Latih kembali tombol yang sulit.", "Simpan kemajuan di browser, ekspor cadangan, atau masuk untuk sinkronisasi opsional."],
+    faqTitle: "Pertanyaan umum",
+    faqs: [
+      { question: "Apakah YasminType gratis?", answer: "Ya, Anda dapat berlatih gratis tanpa membuat akun." },
+      { question: "Keyboard apa yang digunakan?", answer: "Pilih tata letak QWERTY pada perangkat Anda untuk pelajaran bahasa Indonesia." },
+      { question: "Apakah saya harus masuk?", answer: "Tidak. Kemajuan tamu disimpan di browser ini; sinkronisasi akun bersifat opsional." },
+    ],
+  },
+  ms: {
+    title: "Latihan Menaip Bahasa Melayu Percuma | YasminType",
+    description: "Belajar menaip dalam bahasa Melayu dengan pelajaran QWERTY percuma, latihan berperingkat serta pemantauan kelajuan dan ketepatan.",
+    keywords: ["latihan menaip bahasa Melayu", "belajar menaip", "latihan menaip QWERTY", "tutor menaip percuma"],
+    heading: "Belajar menaip dengan tenang, satu pelajaran demi satu",
+    intro: "YasminType ialah tutor menaip berbilang bahasa yang percuma. Berlatih dalam bahasa Melayu dan enam bahasa lain dengan kemajuan berasingan bagi setiap bahasa.",
+    guideTitle: "Mulakan dengan papan kekunci QWERTY",
+    guide: "Pilih MS dan susun atur QWERTY pada peranti anda. Letakkan jari telunjuk pada F dan J, lihat teks dan utamakan ketepatan sebelum kelajuan.",
+    featuresTitle: "Latihan menaip yang berkembang bersama anda",
+    features: ["Pelajaran berperingkat memperkenalkan kekunci baharu.", "Pantau perkataan seminit, ketepatan dan kesilapan.", "Capai ketepatan 95% dan sasaran kelajuan untuk menguasai pelajaran.", "Latih semula kekunci yang sukar.", "Simpan kemajuan dalam pelayar, eksport sandaran atau log masuk untuk penyegerakan pilihan."],
+    faqTitle: "Soalan lazim",
+    faqs: [
+      { question: "Adakah YasminType percuma?", answer: "Ya, anda boleh berlatih secara percuma tanpa membuat akaun." },
+      { question: "Papan kekunci apa yang digunakan?", answer: "Pilih susun atur QWERTY pada peranti anda untuk pelajaran bahasa Melayu." },
+      { question: "Perlukah saya log masuk?", answer: "Tidak. Kemajuan tetamu disimpan dalam pelayar ini; penyegerakan akaun adalah pilihan." },
+    ],
+  },
+  fil: {
+    title: "Libreng Pagsasanay sa Pagta-type sa Filipino | YasminType",
+    description: "Matutong mag-type sa Filipino gamit ang libreng QWERTY na mga aralin, unti-unting pagsasanay, at pagsukat ng bilis at kawastuhan.",
+    keywords: ["pagsasanay sa pagta-type Filipino", "matutong mag-type", "QWERTY typing practice", "libreng typing tutor"],
+    heading: "Matutong mag-type nang dahan-dahan, isang aralin sa bawat pagkakataon",
+    intro: "Ang YasminType ay libreng multilingual na tagapagsanay sa pagta-type. Magsanay sa Filipino at anim pang wika na may hiwalay na progreso sa bawat isa.",
+    guideTitle: "Magsimula sa QWERTY keyboard",
+    guide: "Piliin ang FIL at QWERTY sa iyong device. Ipatong ang mga hintuturo sa F at J at unahin ang kawastuhan bago ang bilis. Para sa ñ, maaaring gamitin ang US International keyboard.",
+    featuresTitle: "Pagsasanay na lumalago kasama mo",
+    features: ["Unti-unting ipinapakilala ng mga aralin ang mga bagong key.", "Subaybayan ang mga salita kada minuto, kawastuhan at pagkakamali.", "Abutin ang 95% na kawastuhan at target na bilis upang mahusay na matapos ang aralin.", "Sanayin muli ang mahihirap na key.", "I-save ang progreso sa browser, mag-export ng backup, o mag-sign in para sa opsyonal na pag-sync."],
+    faqTitle: "Mga madalas itanong",
+    faqs: [
+      { question: "Libre ba ang YasminType?", answer: "Oo, maaari kang magsanay nang libre nang walang account." },
+      { question: "Paano ko ita-type ang ñ?", answer: "Sa US International keyboard, i-type ang tilde (~) bago ang n; maaari ring gumamit ng ibang paraan ng pag-input sa iyong device." },
+      { question: "Kailangan bang mag-sign in?", answer: "Hindi. Naka-save sa browser na ito ang progreso ng bisita; opsyonal ang pag-sync ng account." },
+    ],
+  },
 };
 
-const OG_LOCALES: Record<AppLocale, string> = { en: "en_US", tr: "tr_TR", az: "az_AZ", es: "es_ES" };
+const OG_LOCALES: Record<AppLocale, string> = { en: "en_US", tr: "tr_TR", az: "az_AZ", es: "es_ES", id: "id_ID", ms: "ms_MY", fil: "fil_PH" };
 
 export function pageMetadata(locale: AppLocale): Metadata {
   const copy = SEO_COPY[locale];

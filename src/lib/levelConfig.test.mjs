@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AZERBAIJANI_LEVELS, createDrill, LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
+import { AZERBAIJANI_LEVELS, createDrill, FILIPINO_LEVELS, INDONESIAN_LEVELS, LEVELS, MALAY_LEVELS, SPANISH_LEVELS, TURKISH_LEVELS } from "./levelConfig.ts";
 import { KEYBOARD_ROWS } from "./keyboard.ts";
 
 test("drills contain only unlocked keys and revisit every newly introduced key", () => {
-  for (const level of [...LEVELS, ...TURKISH_LEVELS, ...AZERBAIJANI_LEVELS, ...SPANISH_LEVELS]) {
+  for (const level of [...LEVELS, ...TURKISH_LEVELS, ...AZERBAIJANI_LEVELS, ...SPANISH_LEVELS, ...INDONESIAN_LEVELS, ...MALAY_LEVELS, ...FILIPINO_LEVELS]) {
     for (let iteration = 0; iteration < 50; iteration += 1) {
       const drill = createDrill(level);
       const allowed = new Set([...level.unlockedKeys, " "]);
@@ -40,7 +40,7 @@ test("drills prefer unlocked real words when available", () => {
 });
 
 test("focused drills revisit each selected unlocked key without introducing locked keys", () => {
-  for (const levels of [LEVELS, TURKISH_LEVELS, AZERBAIJANI_LEVELS, SPANISH_LEVELS]) {
+  for (const levels of [LEVELS, TURKISH_LEVELS, AZERBAIJANI_LEVELS, SPANISH_LEVELS, INDONESIAN_LEVELS, MALAY_LEVELS, FILIPINO_LEVELS]) {
     const level = levels[7];
     const focus = [level.unlockedKeys[0], level.unlockedKeys[3]];
     const drill = createDrill(level, () => 0.3, focus);
@@ -49,6 +49,12 @@ test("focused drills revisit each selected unlocked key without introducing lock
   }
   const spaces = createDrill(LEVELS[0], () => 0.3, [" "]);
   assert.ok([...spaces].filter((char) => char === " ").length >= 2);
+});
+
+test("Filipino introduces ñ in its own lesson", () => {
+  const level = FILIPINO_LEVELS.find((item) => item.newKeys.includes("ñ"));
+  assert.ok(level);
+  assert.ok(createDrill(level, () => 0).includes("ñ"));
 });
 
 test("Azerbaijani Latin Q covers the alphabet on its actual keyboard positions", () => {

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "YasminType",
     short_name: "YasminType",
-    description: "Free touch typing practice in English, Turkish, Azerbaijani, and Spanish.",
+    description: "Free touch typing practice in English, Turkish, Azerbaijani, Spanish, Indonesian, Malay, and Filipino.",
     start_url: "/",
     display: "standalone",
     background_color: "#f6f7f2",
