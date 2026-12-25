@@ -5,16 +5,36 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
   const copy = SEO_COPY[locale];
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "YasminType",
-    url: LANGUAGE_URLS[locale],
-    description: copy.description,
-    inLanguage: locale,
-    applicationCategory: "EducationalApplication",
-    operatingSystem: "Any",
-    browserRequirements: "Requires JavaScript",
-    isAccessibleForFree: true,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": `${LANGUAGE_URLS[locale]}#app`,
+        name: "YasminType",
+        url: LANGUAGE_URLS[locale],
+        description: copy.description,
+        inLanguage: ["en", "tr", "az", "es"],
+        availableLanguage: [
+          { "@type": "Language", name: "English", alternateName: "en" },
+          { "@type": "Language", name: "Turkish", alternateName: "tr" },
+          { "@type": "Language", name: "Azerbaijani", alternateName: "az" },
+          { "@type": "Language", name: "Spanish", alternateName: "es" },
+        ],
+        applicationCategory: "EducationalApplication",
+        operatingSystem: "Any",
+        browserRequirements: "Requires JavaScript",
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${LANGUAGE_URLS[locale]}#faq`,
+        mainEntity: copy.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
   };
   return (
     <section className="seo-content" aria-labelledby="about-typing">
