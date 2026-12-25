@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { AppLocale } from "./types";
 
 export const SITE_URL = "https://yasmin-type.app";
+export const CONTENT_LAST_UPDATED = "2026-12-25";
+export const PRACTICE_GUIDE_URL = `${SITE_URL}/typing-practice`;
 export const LANGUAGE_URLS = {
   en: `${SITE_URL}/en`,
   tr: `${SITE_URL}/tr`,
@@ -17,6 +19,8 @@ export const SEO_COPY = {
     keywords: ["multilingual touch typing", "English typing practice", "Turkish Q typing", "Azerbaijani Latin Q typing", "Spanish typing practice", "free typing tutor"],
     heading: "Learn touch typing, one calm lesson at a time",
     intro: "YasminType is a free multilingual touch-typing tutor for English QWERTY, Turkish-Q, Azerbaijani Latin Q, and Spanish keyboards. Switch languages at any time and keep a separate learning path for each language.",
+    guideTitle: "Getting started with English QWERTY",
+    guide: "Select EN and the matching English QWERTY layout on your device. Begin with F and J on the home row, keep your eyes on the text, and build accuracy before trying to type faster. Each lesson adds keys to those you have already practiced.",
     featuresTitle: "Typing practice that grows with you",
     features: [
       "Progressive lessons introduce new keys and use only the keys you have learned.",
@@ -34,11 +38,13 @@ export const SEO_COPY = {
     ],
   },
   tr: {
-    title: "YasminType | 4 Dilde Çoklu Dil Klavye Çalışması",
+    title: "Türkçe Q ve Çok Dilli On Parmak | YasminType",
     description: "İngilizce, Türkçe, Azerbaycanca ve İspanyolca on parmak yazma alıştırması yapın. Türkçe Q, QWERTY ve ücretsiz dersler, sanal klavye, hız ve doğruluk takibi sunar.",
     keywords: ["çoklu dil klavye çalışması", "Türkçe Q klavye", "İngilizce klavye çalışması", "Azerbaycanca klavye", "İspanyolca klavye", "ücretsiz yazma eğitimi"],
     heading: "On parmak yazmayı adım adım öğrenin",
     intro: "YasminType; İngilizce QWERTY, Türkçe Q, Azerbaycanca Latin Q ve İspanyolca klavyeler için ücretsiz çok dilli bir on parmak yazma uygulamasıdır. Dil değiştirin ve her dil için ayrı ilerleme izleyin.",
+    guideTitle: "Türkçe Q klavyeyle başlayın",
+    guide: "TR seçeneğini ve cihazınızda Türkçe Q klavye düzenini seçin. Temel sıradaki F ve J tuşlarıyla başlayın; hızlanmadan önce metne bakarak doğru yazmaya odaklanın. Dersler öğrendiğiniz tuşlara yenilerini ekler.",
     featuresTitle: "Sizinle birlikte gelişen klavye alıştırmaları",
     features: [
       "Seviyeler yeni tuşları adım adım tanıtır; alıştırmalarda yalnızca öğrendiğiniz tuşlar kullanılır.",
@@ -56,11 +62,13 @@ export const SEO_COPY = {
     ],
   },
   az: {
-    title: "YasminType | 4 Dildə Çoxdilli Onbarmaq Yazı",
-    description: "İngilis, türk, azərbaycan və ispanyol dillərində onbarmaq yazma məşqi edin. Pulsuz Q klaviatura dərsləri, sürət, dəqiqlik və virtual klaviatura.",
+    title: "Azərbaycan və Çoxdilli Yazı Məşqi | YasminType",
+    description: "İngilis, türk, Azərbaycan və ispan dillərində onbarmaq yazma məşqi edin. Pulsuz klaviatura dərsləri, sürət, dəqiqlik və virtual klaviatura.",
     keywords: ["çoxdilli onbarmaq yazı", "Azərbaycan Latin Q klaviatura", "İngilis dilində yazı", "Türk Q klaviatura", "İspan dilində yazı", "pulsuz yazı dərsi"],
     heading: "Onbarmaq yazmağı addım-addım öyrənin",
     intro: "YasminType İngilis QWERTY, Türk Q, Azərbaycan Latin Q və İspan klaviaturaları üçün pulsuz çoxdilli onbarmaq yazı tətbiqidir. Dilləri istənilən vaxt dəyişin və hər dil üçün ayrıca irəliləyiş izləyin.",
+    guideTitle: "Azərbaycan Latin Q klaviaturası ilə başlayın",
+    guide: "AZ seçin və cihazınızda Azərbaycan (Latın) Q klaviatura düzülüşünü aktiv edin. Əsas sıradakı F və J düymələrindən başlayın; sürəti artırmazdan əvvəl mətnə baxaraq dəqiq yazmağa diqqət edin. Dərslər öyrəndiyiniz düymələrə yenilərini əlavə edir.",
     featuresTitle: "Sizinlə birlikdə inkişaf edən məşqlər",
     features: [
       "Dərslər yeni düymələri addım-addım təqdim edir və yalnız öyrəndiyiniz düymələrdən istifadə edir.",
@@ -78,11 +86,13 @@ export const SEO_COPY = {
     ],
   },
   es: {
-    title: "YasminType | Mecanografía multilingüe en 4 idiomas",
+    title: "Mecanografía en español y más | YasminType",
     description: "Practica mecanografía en inglés, turco, azerbaiyano y español con lecciones gratuitas QWERTY, ejercicios guiados, velocidad, precisión y teclado virtual.",
-    keywords: ["mecanografía multilingüe", "práctica de mecanografía inglés", "teclado turco Q", "teclado azərbaycan Latin Q", "práctica español", "tutor de mecanografía gratis"],
+    keywords: ["mecanografía multilingüe", "práctica de mecanografía inglés", "teclado turco Q", "teclado azerbaiyano Latin Q", "práctica español", "tutor de mecanografía gratis"],
     heading: "Aprende mecanografía, una lección tranquila a la vez",
     intro: "YasminType es un tutor gratuito y multilingüe de mecanografía para teclados inglés QWERTY, turco-Q, azerbaiyano Latin Q y español. Cambia de idioma cuando quieras y sigue una ruta independiente en cada idioma.",
+    guideTitle: "Empieza con el teclado español",
+    guide: "Elige ES y activa el teclado español en tu dispositivo. Comienza con F y J en la fila central, mantén la vista en el texto y prioriza la precisión antes de aumentar la velocidad. Cada lección añade teclas a las que ya has practicado.",
     featuresTitle: "Práctica de mecanografía que crece contigo",
     features: [
       "Las lecciones progresivas presentan teclas nuevas y usan solo las que ya has aprendido.",

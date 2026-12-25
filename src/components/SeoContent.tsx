@@ -1,4 +1,4 @@
-import { LANGUAGE_URLS, SEO_COPY } from "@/lib/seo";
+import { LANGUAGE_URLS, SEO_COPY, SITE_URL } from "@/lib/seo";
 import type { AppLocale } from "@/lib/types";
 
 export function SeoContent({ locale }: { locale: AppLocale }) {
@@ -6,6 +6,13 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "YasminType",
+        url: SITE_URL,
+        inLanguage: ["en", "tr", "az", "es"],
+      },
       {
         "@type": "WebApplication",
         "@id": `${LANGUAGE_URLS[locale]}#app`,
@@ -41,6 +48,8 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <h2 id="about-typing">{copy.heading}</h2>
       <p>{copy.intro}</p>
+      <h3>{copy.guideTitle}</h3>
+      <p>{copy.guide}</p>
       <h3>{copy.featuresTitle}</h3>
       <ul>{copy.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
       <h3>{copy.faqTitle}</h3>
@@ -52,6 +61,7 @@ export function SeoContent({ locale }: { locale: AppLocale }) {
         <a href="/tr" hrefLang="tr" lang="tr">Türkçe Q klavye alıştırması</a>
         <a href="/az" hrefLang="az" lang="az">Azərbaycanca Q klaviatura məşqi</a>
         <a href="/es" hrefLang="es" lang="es">Práctica de mecanografía en español</a>
+        <a href="/typing-practice" lang="en">Multilingual typing practice guide (English)</a>
       </nav>
     </section>
   );

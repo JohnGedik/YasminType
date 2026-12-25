@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { BrandMark } from "./BrandMark";
 import { CloudSync } from "./CloudSync";
-import { LevelModal } from "./LevelModal";
 import { StatsHeader } from "./StatsHeader";
 import { TypingArea } from "./TypingArea";
 import { VirtualKeyboard } from "./VirtualKeyboard";
@@ -45,6 +45,7 @@ import type {
 } from "@/lib/types";
 
 const ROTATION_INTERVAL = 120;
+const LevelModal = dynamic(() => import("./LevelModal").then((module) => module.LevelModal));
 const INITIAL_DRILL = (
   "fj jf ffj jff jfj fjf jjf fff jjj fffj " +
   "jffj ffjj fjjf jjff fj fjf jjf jfj f j"
@@ -95,6 +96,7 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
   const completionLock = useRef(false);
   const backupInput = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const levelButtonRef = useRef<HTMLButtonElement>(null);
   const practiceRef = useRef<HTMLDivElement>(null);
   const { elapsedSeconds, running, paused, start, stop, reset, restore, getElapsedSeconds } = useLessonTimer();
   const { daily, error: dailyError, pause: pauseDaily, resume: resumeDaily } = useDailyPractice(hydrated, running && !paused && modal === null && !showWelcome);
@@ -450,14 +452,14 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
         <div className="header-inner">
           <BrandMark />
           <nav className="header-actions" aria-label={t.navigation}>
-            <button className="level-select-button" type="button" onClick={() => setModal("levels")}>
+            <button ref={levelButtonRef} className="level-select-button" type="button" onClick={() => setModal("levels")}>
               <span>{t.level(selectedLevel)}</span>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
             </button>
             <div className="language-switch" role="group" aria-label={t.language}>
               {SUPPORTED_LOCALES.map((language) => (
                 <a key={language} href={`/${language}`} hrefLang={language} lang={language}
-                  aria-label={LANGUAGE_NAMES[language]}
+                  aria-label={`${language.toUpperCase()} - ${LANGUAGE_NAMES[language]}`}
                   title={LANGUAGE_NAMES[language]}
                   aria-current={locale === language ? "page" : undefined}
                   onClick={(event) => {
@@ -658,7 +660,10 @@ export function YasminTypeApp({ initialLocale, children }: { initialLocale?: App
           onFocusPractice={(keys) => startDrill(selectedLevel, locale, keys)}
           result={result ?? undefined}
           onSelect={startDrill}
-          onClose={() => setModal(null)}
+          onClose={() => {
+            setModal(null);
+            window.requestAnimationFrame(() => levelButtonRef.current?.focus());
+          }}
           onRetry={() => startDrill(selectedLevel, locale, focusKeys)}
           onAdvance={() => startDrill(Math.min(levels.length, selectedLevel + 1))}
           onSkip={skipLevel}

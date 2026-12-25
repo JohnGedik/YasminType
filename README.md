@@ -17,7 +17,23 @@ Open `http://localhost:3000`.
 npm run lint
 npm test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
+
+Browser tests run against the production build and cover locale metadata, keyboard use, backup restoration, mobile layout, and automated accessibility checks. GitHub Actions also runs a separate mock-Supabase browser suite. To run it locally, use a separate PowerShell session with fake configuration and rebuild:
+
+```powershell
+$env:NEXT_PUBLIC_SUPABASE_URL = "http://127.0.0.1:3150"
+$env:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test"
+$env:PLAYWRIGHT_CLOUD_TEST = "1"
+npm run build
+npm run test:e2e -- tests/cloud.spec.mjs
+```
+
+The browser intercepts these requests; no Supabase project is contacted. Close that session and rebuild with your real configuration before deployment. Mock tests do not replace testing the migration, sign-in providers, or row-level security in a real test project.
+
+Run `npm run analyze` to create a Turbopack bundle report under `.next/diagnostics/analyze`. Measure Core Web Vitals with Lighthouse locally and with field data after deployment; local scores are not real-user measurements.
 
 ## Project structure
 
@@ -45,7 +61,7 @@ Use a **new Supabase project for YasminType**, separate from any other applicati
 
 Email sign-in uses a PKCE magic link, which must be opened in the same browser and device where it was requested. Google returns to the application after authentication. Account setup, provider credentials, allowed redirects, email delivery, and the migration must be configured and tested in the new Supabase project; this repository does not provision them.
 
-Guests remain fully functional without these settings. Once signed in, progress in all languages syncs automatically. When existing device and account data differ, choose which copy to keep; the app never adds their statistics together. A new, empty account also asks before copying existing device progress. Concurrent account updates are revision-checked; a conflict requires another choice. Sync errors leave device progress in place and provide a retry. Signing out leaves progress on the device; avoid shared devices or reset local progress when appropriate. Resetting or importing while signed in also syncs the change to the account.
+Guests remain fully functional without these settings. Once signed in, progress in all languages syncs automatically. When existing device and account data differ, choose which copy to keep; the app never adds their statistics together. A new, empty account also asks before copying existing device progress. Concurrent account updates are revision-checked; a conflict requires another choice. Temporary network, rate-limit, and server errors are retried twice with backoff; other errors and exhausted retries remain visible and provide a manual retry. If a save succeeds but its response is lost, the revision check can require a conflict choice rather than silently overwrite data. Signing out leaves progress on the device; avoid shared devices or reset local progress when appropriate. Resetting or importing while signed in also syncs the change to the account.
 
 Export a JSON backup before replacing progress. Import validates the file and asks before replacing all language progress. Older English/Turkish backups and cloud rows remain supported: missing Azerbaijani progress starts fresh, while malformed Azerbaijani records are rejected. No database migration is needed for the additional language because the existing progress column is JSON. The downloaded file is not encrypted, so store it somewhere private. Theme, sound, and language preferences remain device-specific.
 
@@ -87,7 +103,9 @@ English (`/en`), Turkish (`/tr`), Azerbaijani (`/az`), and Spanish (`/es`) are s
 
 Canonical URLs and reciprocal `hreflang` links use `https://yasmin-type.app`, with the root as `x-default`. The sitemap lists all canonical language pages. Robots allow crawling, and WebApplication structured data and a generated social sharing image describe the tutor without invented ratings.
 
-Before launch, attach **yasmin-type.app only to the YasminType Vercel project**, verify HTTPS and redirect alternate hostnames to that domain, and update Supabase's redirect allow list. Submit `https://yasmin-type.app/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and inspect `/en`, `/tr`, and `/az`. Vercel preview deployment indexing protection should remain enabled. These changes make the pages crawlable; search engines determine indexing and rankings, which cannot be guaranteed.
+The [multilingual practice guide](https://yasmin-type.app/typing-practice) links to each language. When substantive content changes, update `CONTENT_LAST_UPDATED` in `src/lib/seo.ts` so the sitemap's last-modified date remains accurate. The web manifest provides install icons; it does not add offline caching or a service worker.
+
+Before launch, attach **yasmin-type.app only to the YasminType Vercel project**, verify HTTPS and redirect alternate hostnames to that domain, and update Supabase's redirect allow list. Verify deployed cache headers, submit `https://yasmin-type.app/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and inspect `/en`, `/tr`, `/az`, and `/es`. Vercel preview deployment indexing protection should remain enabled. These changes make the pages crawlable; search engines determine indexing and rankings, which cannot be guaranteed.
 
 ## Web Analytics
 
